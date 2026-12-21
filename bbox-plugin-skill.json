@@ -1,14 +1,14 @@
 {
   "name": "bbox-filemaker-plugin",
   "display_name": "bBox FileMaker Plug-in",
-  "version": "1.6.0",
+  "version": "1.07.0",
   "description": "Use this skill whenever the user is writing FileMaker calculations, scripts, or script steps that call the bBox plug-in (functions or script steps prefixed bBox_ or 'bBox ...'), or asks to shell out, run AppleScript, Python, Ruby, Node/JavaScript, cURL, DuckDB/SQLite, GraphicsMagick, or manipulate files/pasteboard/webviewers from within FileMaker. Also use for bBox installation, licensing/download, error handling (bBox_LastError), mode parameters, session/thread-safety questions, or PSoS/Server-side script limitations involving bBox.",
   "source": "https://github.com/beezwax/bbox-documentation (README + wiki, retrieved 2026-07-06)",
   "vendor": "Beezwax Datatools, Inc.",
   "license": "free (closed source)",
   "product_url": "https://www.beezwax.net/products/bbox",
   "download_url": "https://beezwax.net/forms/download/bbox",
-  "current_version_documented": "1.06 (as of July 19, 2025)",
+  "current_version_documented": "1.07 (as of December 19, 2026)",
 
   "summary": "bBox is a free FileMaker plug-in that acts as a toolbox of native functions and script steps, letting FileMaker solutions on macOS or Ubuntu Server call out to AppleScript, shell/Bash/Zsh, cURL (SOAP/REST), DuckDB and SQLite, JavaScript (Node and JavaScriptCore), JQ, GraphicsMagick, Python, Ruby, and XPath, plus OS-level features like the pasteboard, file system, WebViewer control, and syslog. It fills gaps in FileMaker's built-in calculation/script-step vocabulary so developers can avoid workarounds for things like JSON/XML parsing, SOAP calls, PDF/Excel generation, image manipulation, or shelling out to external code libraries.",
 
@@ -22,7 +22,7 @@
   ],
 
   "platform_support": {
-    "operating_systems": ["macOS 13.0 - 26.5", "Ubuntu Linux 22", "Ubuntu Linux 24"],
+    "operating_systems": ["macOS 13.0 - 27.3", "Ubuntu Linux 22", "Ubuntu Linux 24"],
     "windows_supported": false,
     "filemaker_versions": "FileMaker Client and Server 21 - 26.x (basic compatibility checked back to FileMaker 21.0; older versions may still work)",
     "server_features": ["PSoS (Perform Script on Server)", "script schedules", "CWP", "WebDirect"],
@@ -283,6 +283,11 @@
       "description": "Creates a symbolic link (or optionally a hard link) between two file paths."
     },
     {
+      "name": "bBox_LastError",
+      "signature": "bBox_LastError ( reference )",
+      "description": "Returns the last error for a given function family/reference (e.g. \"posix\" for shell-type calls, or a session/reference number for stateful engines)."
+    },
+    {
       "name": "bBox_MimeTypeForPath",
       "signature": "bBox_MimeTypeForPath ( path )",
       "description": "Returns the MIME type inferred for a given file path."
@@ -340,16 +345,6 @@
       "description": "Reads low-level system control (sysctl) values from the OS."
     },
     {
-      "name": "bBox Text Window Action",
-      "signature": "bBox Text Window Action [ destination ; reference ; operation ; parameter1 ; parameter2 )",
-      "description": "Set, get, or perform action on a previously created text window. Operations include setting the window title, getting or setting the selection range, getting contents as text or HTML, or setting the window title. macOS only."
-    },
-    {
-      "name": "bBox Text Window Open",
-      "signature": "bBox Text Window Open [ destination ; title ; input type ; frame ]",
-      "description": "Create a new text window. macOS only."
-    },
-    {
       "name": "bBox_WebViewLoadHTML",
       "signature": "bBox_WebViewLoadHTML ( window ; webviewer ; HTML {; baseurl} )",
       "description": "Loads raw HTML content into a named WebViewer object on a layout."
@@ -380,6 +375,41 @@
       "description": "Returns the page title currently loaded in a WebViewer."
     },
     {
+      "name": "bBox_URLHandlerInfo",
+      "signature": "bBox_URLHandlerInfo ( scheme )",
+      "description": "Returns information about which application registers/handles a given URL scheme."
+    },
+    {
+      "name": "bBox_FM_API_URL",
+      "signature": "bBox_FM_API_URL ( ... )",
+      "description": "Returns a URL usable for calling FileMaker's own Data/Admin API from within the current session/context."
+    },
+    {
+      "name": "bBox_ReferenceInfo",
+      "signature": "bBox_ReferenceInfo ( reference )",
+      "description": "Returns diagnostic information about an open reference (DuckDB/SQLite/XPath/Python session, etc.)."
+    },
+    {
+      "name": "bBox_SessionInfo",
+      "signature": "bBox_SessionInfo",
+      "description": "Returns diagnostic information about the current bBox session."
+    },
+    {
+      "name": "bBox_StackBacktrace",
+      "signature": "bBox_StackBacktrace",
+      "description": "Returns a stack backtrace for debugging plug-in crashes or hangs."
+    },
+    {
+      "name": "bBox_ThreadInfo",
+      "signature": "bBox_ThreadInfo",
+      "description": "Returns diagnostic information about the current execution thread — useful when debugging thread-safety issues with stateful bBox functions."
+    },
+    {
+      "name": "bBox_Version",
+      "signature": "bBox_Version ( {versionFormat} )",
+      "description": "Returns the installed bBox plug-in version, or '?' if bBox is not installed/registered — useful as an install-check before triggering an installation step."
+    },
+    {
       "name": "bBox_XPathInitializeFromText",
       "signature": "bBox_XPathInitializeFromText ( mode ; text {; options ; namespaceValues} )",
       "description": "Loads XML text into an XPath context (with optional namespace bindings) for querying with bBox_XPathEvaluate."
@@ -395,44 +425,19 @@
       "description": "Releases the XPath context created by bBox_XPathInitializeFromText."
     },
     {
-      "name": "bBox_URLHandlerInfo",
-      "signature": "bBox_URLHandlerInfo ( scheme )",
-      "description": "Returns information about which application registers/handles a given URL scheme."
+      "name": "bBox_Zsh",
+      "signature": "bBox_Zsh ( mode text {; param1 ; ... ; param5} )",
+      "description": "Runs text as a Zsh script with optional parameters",
     },
     {
-      "name": "bBox_FM_API_URL",
-      "signature": "bBox_FM_API_URL ( ... )",
-      "description": "Returns a URL usable for calling FileMaker's own Data/Admin API from within the current session/context."
+      "name": "bBox Text Window Action",
+      "signature": "bBox Text Window Action [ destination ; reference ; operation ; parameter1 ; parameter2 )",
+      "description": "Script step to set, get, or perform action on a previously created text window. Operations include setting the window title, getting or setting the selection range, getting contents as text or HTML, or setting the window title. macOS only."
     },
     {
-      "name": "bBox_Version",
-      "signature": "bBox_Version ( {versionFormat} )",
-      "description": "Returns the installed bBox plug-in version, or '?' if bBox is not installed/registered — useful as an install-check before triggering an installation step."
-    },
-    {
-      "name": "bBox_LastError",
-      "signature": "bBox_LastError ( reference )",
-      "description": "Returns the last error for a given function family/reference (e.g. \"posix\" for shell-type calls, or a session/reference number for stateful engines)."
-    },
-    {
-      "name": "bBox_ReferenceInfo",
-      "signature": "bBox_ReferenceInfo ( reference )",
-      "description": "Returns diagnostic information about an open reference (DuckDB/SQLite/XPath/Python session, etc.)."
-    },
-    {
-      "name": "bBox_SessionInfo",
-      "signature": "bBox_SessionInfo",
-      "description": "Returns diagnostic information about the current bBox session."
-    },
-    {
-      "name": "bBox_ThreadInfo",
-      "signature": "bBox_ThreadInfo",
-      "description": "Returns diagnostic information about the current execution thread — useful when debugging thread-safety issues with stateful bBox functions."
-    },
-    {
-      "name": "bBox_StackBacktrace",
-      "signature": "bBox_StackBacktrace",
-      "description": "Returns a stack backtrace for debugging plug-in crashes or hangs."
+      "name": "bBox Text Window Open",
+      "signature": "bBox Text Window Open [ destination ; title ; input type ; frame ]",
+      "description": "Script step to create a new text window. macOS only."
     },
     {
       "name": "bBox Syslog",
@@ -442,7 +447,7 @@
     {
       "name": "bBox Schema Notifications",
       "signature": "bBox Schema Notifications [ type ; pathOrURL ; Script Name ; Credentials ]",
-      "description": "Registers a script to receive notifications when the FileMaker schema changes, optionally routed to a path/URL such as syslog or DuckDB, per the plug-in API."
+      "description": "Script step registers a script to receive notifications when the FileMaker schema changes, optionally routed to a path/URL such as syslog or DuckDB, per the plug-in API."
     }
   ],
 
