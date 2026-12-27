@@ -3,37 +3,33 @@
   "display_name": "bBox FileMaker Plug-in",
   "version": "1.07.0",
   "description": "Use this skill whenever the user is writing FileMaker calculations, scripts, or script steps that call the bBox plug-in (functions or script steps prefixed bBox_ or 'bBox ...'), or asks to shell out, run AppleScript, Python, Ruby, Node/JavaScript, cURL, DuckDB/SQLite, GraphicsMagick, or manipulate files/pasteboard/webviewers from within FileMaker. Also use for bBox installation, licensing/download, error handling (bBox_LastError), mode parameters, session/thread-safety questions, or PSoS/Server-side script limitations involving bBox.",
-  "source": "https://github.com/beezwax/bbox-documentation (README + wiki, retrieved 2026-07-06)",
+  "source": "https://github.com/beezwax/bbox-documentation (README + wiki, retrieved 2026-12-26), checked against the functions and script steps registered by bBox 1.07",
   "vendor": "Beezwax Datatools, Inc.",
   "license": "free (closed source)",
   "product_url": "https://www.beezwax.net/products/bbox",
   "download_url": "https://beezwax.net/forms/download/bbox",
   "current_version_documented": "1.07 (as of December 19, 2026)",
-
-  "summary": "bBox is a free FileMaker plug-in that acts as a toolbox of native functions and script steps, letting FileMaker solutions on macOS or Ubuntu Server call out to AppleScript, shell/Bash/Zsh, cURL (SOAP/REST), DuckDB and SQLite, JavaScript (Node and JavaScriptCore), JQ, GraphicsMagick, Python, Ruby, and XPath, plus OS-level features like the pasteboard, file system, WebViewer control, and syslog. It fills gaps in FileMaker's built-in calculation/script-step vocabulary so developers can avoid workarounds for things like JSON/XML parsing, SOAP calls, PDF/Excel generation, image manipulation, or shelling out to external code libraries.",
-
+  "summary": "bBox is a free FileMaker plug-in that acts as a toolbox of native functions and script steps, letting FileMaker solutions on macOS or Ubuntu Server call out to AppleScript, shell/Bash/Zsh, cURL (SOAP/REST), DuckDB, JavaScript (Node and JavaScriptCore), JQ, GraphicsMagick, Python, Ruby, and XPath, plus OS-level features like the pasteboard, file system, WebViewer control, and syslog. It fills gaps in FileMaker's built-in calculation/script-step vocabulary so developers can avoid workarounds for things like JSON/XML parsing, SOAP calls, PDF/Excel generation, image manipulation, or shelling out to external code libraries.",
   "when_to_use": [
     "Writing or debugging a FileMaker calculation/script that calls any bBox_* function or 'bBox ...' script step",
-    "Deciding which bBox function fits a task (shell command, HTTP/REST/SOAP call, Python/Ruby/Node execution, image processing, file I/O, pasteboard/clipboard, AppleScript automation, WebViewer JS injection, DuckDB/SQLite queries)",
-    "Installing or upgrading the bBox plug-in on macOS, FileMaker Server, or Ubuntu 20/22/24 (client or server)",
+    "Deciding which bBox function fits a task (shell command, HTTP/REST/SOAP call, Python/Ruby/Node execution, image processing, file I/O, pasteboard/clipboard, AppleScript automation, WebViewer JS injection, DuckDB queries)",
+    "Installing or upgrading the bBox plug-in on macOS, FileMaker Server, or Ubuntu 22/24 (client or server)",
     "Handling bBox errors via bBox_LastError, or troubleshooting a function that isn't returning expected results",
     "Understanding a function's mode parameter, session/reference handling, or thread-safety constraints",
     "Evaluating whether a bBox function will work under PSoS (Perform Script on Server), server schedules, WebDirect, or inside a stored vs. unstored calculation field"
   ],
-
   "platform_support": {
-    "operating_systems": ["macOS 13.0 - 27.3", "Ubuntu Linux 22", "Ubuntu Linux 24"],
+    "operating_systems": ["macOS 13.0 - 27.x", "Ubuntu Linux 22", "Ubuntu Linux 24"],
     "windows_supported": false,
-    "filemaker_versions": "FileMaker Client and Server 21 - 26.x (basic compatibility checked back to FileMaker 21.0; older versions may still work)",
+    "filemaker_versions": "FileMaker Client and Server 22.0 - 26.x (older versions may still work but are no longer tested)",
     "server_features": ["PSoS (Perform Script on Server)", "script schedules", "CWP", "WebDirect"],
     "notes": [
       "Ubuntu support was added in bBox 0.98.06; Apple Silicon (M1) support in 0.98.07; Ubuntu ARM in 1.05.",
       "There is no Windows version of the plug-in.",
-      "On Linux, several functions have extra OS-level dependencies that must be installed or the plug-in will fail to load: bBox_GraphicsMagick, bBox_JavaScript (function and script step), bBox_JQ, bBox_Python / bBox_Python3Run (function and script step), bBox_Ruby, bBox_Zsh.",
+      "On Linux, the Python and JavaScriptCore libraries must be installed or the plug-in will not load. These functions have extra OS-level requirements: bBox_GraphicsMagick, bBox_JavaScript, bBox_JQ, bBox_Python*, bBox_Python3Run, bBox_Ruby, and bBox_Zsh, including their script steps.",
       "On macOS, most Python functions except for bBox_Python3Run are hard-linked to the official Python 3.13.x binaries from python.org."
     ]
   },
-
   "installation": {
     "how_to_get_it": "Free download via a request form at https://beezwax.net/forms/download/bbox (no info required, contact info optional/helpful).",
     "client_install": "Drop the plug-in file into a container field and run the Install Plug-In File script step, or place it manually in <home>/Library/Application Support/FileMaker/FileMaker Pro/{version}/ on macOS.",
@@ -41,45 +37,154 @@
     "version_check_tip": "Check for an existing install by testing whether bBox_Version returns '?' before reinstalling, to avoid needless re-installs.",
     "ubuntu_install": {
       "general": "Copy the bBox.fmx file to /opt/FileMaker/FileMaker Server/Database Server/Extensions/ and ensure FMS has access (chown fmserver:fmsadmin, or fmserver: on Ubuntu 24). Restart the script engine after upgrades with: fmsadmin restart fmse",
-      "ubuntu_20": "Python 3.11 isn't available by default; add the deadsnakes PPA, then: sudo apt-get -y install libpython3.11 libjavascriptcoregtk-4.0-18 libobjc4",
-      "ubuntu_22": "sudo apt-get -y install libpython3.11 libjavascriptcoregtk-4.1 (intel & ARM; use the Ubuntu 20 .fmx)",
-      "ubuntu_24": "Add the deadsnakes PPA for Python 3.11, then: sudo apt-get -y install libpython3.11 libjavascriptcoregtk-4.1-0 libobjc4 (intel & ARM; use the Ubuntu 22 .fmx)"
+      "ubuntu_20": "No longer a supported version. For older bBox releases: Python 3.11 isn't available by default, so add the deadsnakes PPA, then: sudo apt-get -y install libpython3.11 libjavascriptcoregtk-4.0-18 libobjc4",
+      "ubuntu_22": "sudo apt-get -y install libpython3.11 libjavascriptcoregtk-4.1 (intel & ARM; use the Ubuntu 22 .fmx)",
+      "ubuntu_24": "sudo apt-get -y install libpython3.12 libjavascriptcoregtk-4.1-0 (intel & ARM). Use the .fmx from the 'Ubuntu 24 intel' or 'Ubuntu 24 ARM' folder. If it doesn't load, run ldd on bBox.fmx to see which libpython version that build expects.",
+      "troubleshooting": "List missing libraries with: ldd '/opt/FileMaker/FileMaker Server/Database Server/Extensions/bBox.fmx' and look for 'not found'."
     },
-    "demo_file": "The bBox Plug-in Demo file (requires FileMaker Pro/Server 20.0+) auto-installs/updates the plug-in on macOS and contains ~200 example functions."
+    "demo_file": "The bBox Plug-in Demo file (requires FileMaker Pro/Server 22.0+) auto-installs/updates the plug-in on macOS and contains ~200 example functions."
   },
-
   "known_limitations": [
     "Server-side scripts (PSoS/schedules) cannot use functions that depend on a logged-in user or launching/communicating with a GUI application (e.g. much of AppleScript).",
     "FMS's script engine is more resource-constrained; heavy native code (e.g. large Python loops pushing data onto the stack) can exceed stack limits and crash the script engine.",
     "FileMaker limits PSoS parameters/results to 1,000,000 characters; exceeding this can hang the client.",
-    "Shell, Bash, Python, and Ruby-based functions do not behave reliably inside a STORED calculation field; use unstored calculations instead.",
+    "Shell, Bash, Zsh, Python, and Ruby-based functions do not behave reliably inside a STORED calculation field; use unstored calculations instead.",
     "bBox_Shell only returns stdout, and does not support container data as its script parameter; use bBox_Bash or bBox_Zsh for finer control over input/output. bBox_Shell output is truncated after 160 MB."
   ],
-
   "core_concepts": {
-    "mode_parameter": "Many bBox functions/script steps take a leading 'mode' integer that toggles behavior (e.g. for bBox_Shell: 0 = convert both input/output line endings, 1 = skip CR-to-LF conversion of FileMaker input, 2 = skip LF-to-CR conversion of shell output, 3 = skip both conversions). Always check the specific function's mode table rather than assuming 0 is always the same meaning across functions. See the 'Mode Parameters' wiki page.",
-    "error_handling": "Use bBox_LastError(reference) to retrieve the last error for a given engine/category (e.g. 'posix' for shell-family functions). Reference-based functions (DuckDB, SQLite, XPath, Python sessions) generally report errors scoped to their reference/session.",
-    "references_and_sessions": "Stateful integrations (bBox_DuckDBOpen/Exec/Close, bBox_SQLiteOpen/Exec/Close, bBox_PythonCompile/Execute/GetVar/SetVar/Finalize, bBox_XPathInitializeFromText/Evaluate/Finalize) use an open/execute/close (or compile/execute/finalize) lifecycle keyed by a reference number, and have thread-safety rules — consult 'Sessions and Thread Safety' before running these concurrently or across scripts/threads.",
-    "native_bridge_classes": "bBox_JavaScript, bBox_JavaScriptNode, and the Python execution functions can expose an `fm` class/object inside the script environment, letting embedded Python/JavaScript code call back into FileMaker (get/set fields, run scripts, etc.). See 'Native Python, JavaScript, and DuckDB Functions', 'Python Native Functions', and 'JavaScript Native Functions'.",
-    "functions_vs_script_steps": "Most functions have an equivalent script step that calls the same underlying code, sometimes with simplified parameters. For complex scenarios prefer the function form; use the script step for simple cases or when a step-based workflow is more convenient."
+    "mode_parameter": "Many functions and script steps take a leading 'mode' number made of bit flags, which can be added together (e.g. 32 + 128 = 160 returns stderr output instead of \"?\" while debugging bBox_Bash). Each function supports only some of the flags, so check its own mode list. See mode_flags.",
+    "error_handling": "FileMaker shows \"?\" when a function fails. Use bBox_LastError(reference) for details, with a value from error_references or the reference returned by bBox_DuckDBOpen. Results are session safe but, other than for DuckDB, not thread safe.",
+    "references_and_sessions": "Stateful integrations use an open/execute/close lifecycle: bBox_DuckDBOpen/Exec/Close, bBox_PythonCompile/Execute/Eval/GetVar/SetVar/Finalize, and bBox_XPathInitializeFromText/Evaluate/Finalize. DuckDB functions are session and thread safe, XPath is session safe, and the embedded Python functions are neither, so guard overlapping server scripts with a lock or use bBox_Python3Run. See the 'Sessions & Thread Safety' wiki page.",
+    "native_bridge_classes": {
+      "overview": "Embedded code can call back into FileMaker. bBox_Python3Run and bBox_JavaScriptNode run as separate processes, so they do not have the fm module.",
+      "python": {
+        "available_in": ["bBox_PythonExecute", "bBox_PythonEval"],
+        "setup": "import fm",
+        "functions": {
+          "fm.evaluate ( expression )": "evaluate a FileMaker calculation; can also set variables. Did not work correctly in 1.06, fixed in 1.07",
+          "fm.executesql ( sql, values )": "run FileMaker SQL with an optional list of parameters; returns a list of rows",
+          "fm.run ( filename, scriptname, parameter )": "run a FileMaker script",
+          "fm.foundcount ()": "found count for the current window",
+          "fm.totalrecordcount ()": "total record count for the current window",
+          "fm.windowmode ()": "mode of the current window",
+          "fm.write ( text )": "write to stdout, and so to the function result"
+        }
+      },
+      "javascript": {
+        "available_in": ["bBox_JavaScript", "bBox JavaScript"],
+        "functions": {
+          "fm.evaluate ( expression )": "evaluate a FileMaker calculation, returned as a string",
+          "fm.executesql ( sql )": "run FileMaker SQL",
+          "fm.run ( filename, scriptname, parameter )": "run a FileMaker script"
+        }
+      },
+      "duckdb": {
+        "available_in": ["bBox_DuckDBExec", "bBox DuckDB Run"],
+        "functions": {
+          "fmevaluate ( expression )": "scalar function that evaluates a FileMaker calculation and returns text",
+          "fmtable ( sql )": "table function that runs FileMaker SQL and returns the rows, with columns named c0, c1, and so on. It gives an error if the query finds no rows"
+        }
+      }
+    },
+    "functions_vs_script_steps": "Most script steps call the same code as a function but with fewer options, so use the function for complex cases. A few things exist only as script steps; see script_steps entries without a function_equivalent. In script_steps, options with a fixed set of choices list them by ID, and compatibility is only shown when it differs from, or there is no, equivalent function.",
+    "container_references": "These functions accept a container field in place of a file path, by writing it to a temporary file in /tmp (bBox_file_*.bin) and passing that path: bBox_Bash, bBox_Curl, bBox_GraphicsMagick, bBox_Grep, bBox_JavaScriptNode, bBox_JQ, bBox_Python3Run, bBox_Ruby, bBox_Sips, bBox_Zsh.",
+    "paths_and_text": "All paths are POSIX paths; convert FileMaker paths with ConvertFromFileMakerPath. FileMaker removes line breaks from string literals, so keep multi-line scripts in a field or variable set with Insert Text."
   },
-
+  "mode_flags": {
+    "1": "skip conversion of carriage returns to line feeds on input",
+    "2": "skip conversion of line feeds to carriage returns on output",
+    "4": "run asynchronously (don't wait for output)",
+    "8": "skip finalization (keep context)",
+    "16": "use alternate path for command",
+    "32": "combine stdout and stderr",
+    "64": "unzip container references",
+    "128": "ignore error results, usually used with 32"
+  },
+  "error_references": [
+    {
+      "reference": -1,
+      "text": "posix",
+      "functions": "bBox_Bash, bBox_File*, bBox_GraphicsMagick, bBox_Grep, bBox_JQ, bBox_Ruby, bBox_Scp, bBox_Shell, bBox_Sips, bBox_Sort, bBox_SysCtl, bBox_Syslog, bBox_Zsh"
+    },
+    {
+      "reference": -2,
+      "text": "sql",
+      "functions": "bBox_ExecuteSQL"
+    },
+    {
+      "reference": -3,
+      "text": "python",
+      "functions": "bBox_Python*, bBox_Python3Run"
+    },
+    {
+      "reference": -4,
+      "text": "xpath",
+      "functions": "bBox_XPath*"
+    },
+    {
+      "reference": -5,
+      "text": "js",
+      "functions": "bBox_JavaScript, bBox_JavaScriptNode"
+    },
+    {
+      "reference": -6,
+      "text": "applescript",
+      "functions": "bBox_Applescript"
+    },
+    {
+      "reference": -7,
+      "text": "curl",
+      "functions": "bBox_Curl, bBox_HTTP_POST, bBox_FM_API_URL"
+    },
+    {
+      "reference": -8,
+      "text": "util",
+      "functions": "bBox_GetCharacterStyle, bBox_Pasteboard*, bBox Schema Notifications"
+    },
+    {
+      "reference": -9,
+      "text": "maccal",
+      "functions": "bBox_MacCalendar"
+    }
+  ],
   "function_categories": {
     "scripting_and_shell": ["bBox_Applescript", "bBox_Bash", "bBox_Shell", "bBox_Zsh"],
-    "networking": ["bBox_Curl", "bBox_Scp"],
-    "databases": ["bBox_DuckDBOpen", "bBox_DuckDBExec", "bBox_DuckDBClose", "bBox_SQLiteOpen", "bBox_SQLiteExec", "bBox_SQLiteOptions", "bBox_SQLiteClose", "bBox_ExecuteSQL"],
-    "scripting_languages": ["bBox_JavaScript", "bBox_JavaScriptNode", "bBox_Python3Run", "bBox_PythonCompile", "bBox_PythonExecute", "bBox_PythonEval", "bBox_PythonGetVar", "bBox_PythonSetVar", "bBox_PythonFinalize", "bBox_Ruby", "bBox_JQ", "bBox_XPathInitializeFromText", "bBox_XPathEvaluate", "bBox_XPathFinalize"],
+    "networking": ["bBox_Curl", "bBox_Scp", "bBox_HTTP_POST", "bBox_FM_API_URL"],
+    "databases": ["bBox_DuckDBOpen", "bBox_DuckDBExec", "bBox_DuckDBClose", "bBox_ExecuteSQL"],
+    "scripting_languages": [
+      "bBox_JavaScript",
+      "bBox_JavaScriptNode",
+      "bBox_Python3Run",
+      "bBox_PythonCompile",
+      "bBox_PythonExecute",
+      "bBox_PythonEval",
+      "bBox_PythonGetVar",
+      "bBox_PythonSetVar",
+      "bBox_PythonFinalize",
+      "bBox_Ruby",
+      "bBox_JQ",
+      "bBox_XPathInitializeFromText",
+      "bBox_XPathEvaluate",
+      "bBox_XPathFinalize"
+    ],
     "text_and_parsing": ["bBox_EvaluateList", "bBox_Grep", "bBox_SplitText", "bBox_ParsePositionList", "bBox_GetCharacterStyle", "bBox_Sort"],
     "files_and_filesystem": ["bBox_FileRead", "bBox_FileWrite", "bBox_FileStatus", "bBox_FileSymLink", "bBox_MimeTypeForPath"],
     "images": ["bBox_GraphicsMagick", "bBox_Sips"],
-    "clipboard_and_ui": ["bBox_PasteboardFlavors", "bBox_PasteboardGet", "bBox_PasteboardSet", "bBox_PerformKeystrokes", "bBox_MacNotificationsGetSettings"],
-    "webviewer": ["bBox_WebViewEstimatedProgress", "bBox_WebViewEvaluateJavaScript", "bBox_WebViewIsLoading", "bBox_WebViewLoadFile", "bBox_WebViewLoadHTML", "bBox_WebViewTitle"],
-    "calendar_and_os": ["bBox_MacCalendar", "bBox_SetEnvironmentVariable", "bBox_SysCtl", "bBox_URLHandlerInfo", "bBox_FM_API_URL"],
+    "clipboard_and_ui": ["bBox_PasteboardFlavors", "bBox_PasteboardGet", "bBox_PasteboardSet", "bBox_PerformKeystrokes", "bBox Text Window Open", "bBox Text Window Action"],
+    "webviewer": [
+      "bBox_WebViewEstimatedProgress",
+      "bBox_WebViewEvaluateJavaScript",
+      "bBox_WebViewIsLoading",
+      "bBox_WebViewLoadFile",
+      "bBox_WebViewLoadHTML",
+      "bBox_WebViewTitle",
+      "bBox_WebViewHistory"
+    ],
+    "calendar_and_os": ["bBox_MacCalendar", "bBox_SetEnvironmentVariable", "bBox_SysCtl", "bBox_URLHandlerInfo"],
     "diagnostics_and_meta": ["bBox_Version", "bBox_LastError", "bBox_ReferenceInfo", "bBox_SessionInfo", "bBox_ThreadInfo", "bBox_StackBacktrace", "bBox_CurrentTime"],
-    "logging_and_notifications": ["bBox Syslog", "bBox Schema Notifications"],
+    "logging_and_notifications": ["bBox_Syslog", "bBox Syslog Open", "bBox Syslog Close", "bBox Schema Notifications", "bBox_MacNotification", "bBox_MacNotificationsGetSettings"],
     "scripting_helpers": ["bBox_DoScript"]
   },
-
   "functions": [
     {
       "name": "bBox_Shell",
@@ -88,369 +193,1500 @@
       "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
       "description": "Executes the given text with the Unix shell and returns stdout only (max 2 GB, truncated after 160 MB). Does not support container data as the script parameter; for more control over input/output use bBox_Bash or bBox_Zsh instead.",
       "parameters": {
-        "mode": "0 = convert both input and output line endings; 1 = skip converting FileMaker's carriage-return line endings to newlines on input; 2 = skip converting shell newline output back to carriage returns; 3 = skip translation of input and output line endings entirely",
-        "script": "String to be evaluated (executed) by the shell"
+        "mode": {
+          "0": "convert both input and output line endings",
+          "1": "skip converting carriage returns (FileMaker's line ending) to new lines on input",
+          "2": "skip converting new lines to carriage returns on output",
+          "3": "don't convert input or output line endings"
+        },
+        "script": "shell script text"
       },
       "result": "String returned from executing the shell command",
       "error_source": "bBox_LastError(\"posix\")",
-      "script_step_equivalent": "bBox Shell"
+      "notes": "Does not support container references. Output is truncated after 160 MB. Use bBox_Bash or bBox_Zsh for options, parameters, stderr, or asynchronous use.",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_Shell"
     },
     {
       "name": "bBox_Bash",
-      "signature": "bBox_Bash ( mode ; text {; param1 ; ... ; param5} )",
-      "description": "Runs text as a Bash script with more control over input/output/parameters than bBox_Shell, including container-data support.",
-      "script_step_equivalent": "bBox Bash"
+      "signature": "bBox_Bash ( mode ; text {; param1 ; …} )",
+      "since": "0.3",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Runs a Bash script. More flexible than bBox_Shell: supports options, parameters, and container references. To pass parameters, use \"-s\" first, then read them as $1, $2, and so on. On macOS the bundled Bash is old, so consider bBox_Zsh.",
+      "parameters": {
+        "mode": {
+          "0": "convert both input and output line endings",
+          "1": "skip converting carriage returns (FileMaker's line ending) to new lines on input",
+          "2": "skip converting new lines to carriage returns on output",
+          "3": "don't convert input or output line endings",
+          "4": "run asynchronously (don't wait for output)",
+          "32": "combine stdout and stderr",
+          "128": "ignore errors, so any output is returned instead of \"?\""
+        },
+        "text": "script text, sent to stdin",
+        "param1…": "\"-s\" followed by script parameters, or other bash options"
+      },
+      "result": "stdout (truncated to 160 MB)",
+      "error_source": "bBox_LastError(\"posix\")",
+      "script_step_equivalent": "bBox Bash",
+      "example": "bBox_Bash ( 0 ; \"stat $1\" ; \"-s\" ; RESOURCE::file )",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_Bash"
     },
     {
       "name": "bBox_Zsh",
-      "signature": "bBox_Zsh ( mode ; text {; ...} )",
-      "description": "Runs text as a Zsh script, analogous to bBox_Bash but using the Z shell.",
-      "script_step_equivalent": "bBox Zsh"
+      "signature": "bBox_Zsh ( mode ; text {; param1 ; …} )",
+      "since": "0.95",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Runs a Zsh script, with the same usage as bBox_Bash. Zsh is the macOS default shell; on Ubuntu, install it with: sudo apt-get install zsh",
+      "parameters": {
+        "mode": {
+          "0": "convert both input and output line endings",
+          "1": "skip converting carriage returns (FileMaker's line ending) to new lines on input",
+          "2": "skip converting new lines to carriage returns on output",
+          "3": "don't convert input or output line endings",
+          "4": "run asynchronously (don't wait for output)",
+          "32": "combine stdout and stderr",
+          "128": "ignore errors, so any output is returned instead of \"?\""
+        },
+        "text": "script text, sent to stdin",
+        "param1…": "\"-s\" followed by script parameters, or other zsh options"
+      },
+      "result": "stdout (truncated to 160 MB)",
+      "error_source": "bBox_LastError(\"posix\")",
+      "script_step_equivalent": "bBox Zsh",
+      "example": "bBox_Zsh ( 0 ; \"echo $1 :: $2\" ; \"-s\" ; \"value 1\" ; \"value 2\" )",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_Zsh"
     },
     {
       "name": "bBox_Applescript",
       "signature": "bBox_Applescript ( mode ; script {; handler ; param1 ; param2} )",
-      "description": "Executes AppleScript, optionally calling a specific handler with parameters. macOS only; limited when run server-side (PSoS) because there is no accessible logged-in GUI session.",
-      "script_step_equivalent": "bBox Applescript"
+      "since": "0.3",
+      "compatibility": ["macOS", "Client"],
+      "description": "Compiles and runs AppleScript, optionally calling a handler with up to two parameters. macOS only. Commands that need a logged-in GUI session won't work server-side. String results are returned in double quotes; use GetAsNumber for numeric results. The script step can name a handler but can't pass it parameters.",
+      "parameters": {
+        "mode": "currently not used",
+        "script": "AppleScript source text",
+        "handler": "handler (subroutine) to call",
+        "param1": "first handler parameter",
+        "param2": "second handler parameter"
+      },
+      "result": "Text form of the script's return value",
+      "error_source": "bBox_LastError(\"applescript\")",
+      "script_step_equivalent": "bBox Applescript",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_Applescript"
     },
     {
       "name": "bBox_Curl",
-      "signature": "bBox_Curl ( param1 {; param2 ; ... ; param5} )",
-      "since": "0.98 (script step)",
-      "description": "Performs HTTP requests (GET/POST/etc.) via cURL, commonly used for REST and SOAP web-service calls from FileMaker.",
-      "script_step_equivalent": "bBox Curl"
+      "signature": "bBox_Curl ( param1 {; …} )",
+      "since": "0.40 (script step 0.98)",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Runs the curl command, typically for REST or SOAP calls, but also SMTP, IMAP, and other protocols. Each FileMaker parameter is one curl argument and no shell is involved, so don't add shell quoting. Long option names and their values must be separate parameters. Supports container references.",
+      "parameters": {
+        "param1…": "curl options, values, and URL, one per parameter (up to 16)"
+      },
+      "result": "curl output from stdout; -v output goes to stderr and is not returned",
+      "error_source": "bBox_LastError(\"curl\")",
+      "script_step_equivalent": "bBox Curl",
+      "example": "bBox_Curl ( \"--output\" ; \"/var/tmp/page.html\" ; \"https://beezwax.net\" )",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_Curl"
     },
     {
       "name": "bBox_CurrentTime",
-      "signature": "bBox_CurrentTime ( {format} )",
-      "description": "Returns the current time, optionally in a specified format (higher precision than FileMaker's native Get(CurrentTime))."
+      "signature": "bBox_CurrentTime ( {format ; useGMT} )",
+      "since": "0.3",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Returns the current time as text with microseconds. The default format can be converted with GetAsTime.",
+      "parameters": {
+        "format": "printf-style format, applied to hour, minute, second, and microseconds; default \"%d:%02d:%02d.%06d\"",
+        "useGMT": "True to use GMT instead of the local time zone"
+      },
+      "result": "Formatted time as text",
+      "error_source": "none",
+      "example": "GetAsTime ( bBox_CurrentTime )",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_CurrentTime"
     },
     {
       "name": "bBox_DoScript",
-      "signature": "bBox_DoScript ( filename ; scriptname {; parameter} )",
-      "description": "Invokes a script in another (or the same) FileMaker file by name, optionally passing a parameter."
+      "signature": "bBox_DoScript ( filename ; scriptname {; parameter ; control} )",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Queues a FileMaker script to run by name, in this file or another file that is already open. It runs after the current script, so Get ( ScriptResult ) can't be used to get its result. If several scripts share the name, which one runs is undefined.",
+      "parameters": {
+        "filename": "file containing the script, typically Get ( FileName )",
+        "scriptname": "script to run",
+        "parameter": "script parameter text",
+        "control": "what to do with the currently running script: \"Halt\", \"Exit\", \"Resume\", or \"Pause\" (default)"
+      },
+      "result": "none, or \"?\" if the script could not be started",
+      "error_source": "none",
+      "script_step_equivalent": "bBox Perform Script",
+      "notes": "Registered as server compatible, but the wiki lists it as not server-side compatible. Test before relying on it in PSoS or schedules.",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_DoScript"
     },
     {
       "name": "bBox_DuckDBOpen",
-      "signature": "bBox_DuckDBOpen ( path {; options} )",
-      "description": "Opens a DuckDB database file (or in-memory database) and returns a reference used by bBox_DuckDBExec / bBox_DuckDBClose."
+      "signature": "bBox_DuckDBOpen ( path {; columnDelimiter ; rowDelimiter ; optionName1 ; optionValue1 ; …} )",
+      "since": "1.05",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Opens a DuckDB database and returns the reference used by bBox_DuckDBExec and bBox_DuckDBClose.",
+      "parameters": {
+        "path": "POSIX path of the database file, or \"\" for an in-memory database",
+        "columnDelimiter": "column delimiter for results, default tab",
+        "rowDelimiter": "row delimiter for results, default return",
+        "optionName, optionValue": "pairs of DuckDB configuration options (up to 3 pairs)"
+      },
+      "result": "Reference number greater than 0",
+      "error_source": "bBox_LastError($reference)"
     },
     {
       "name": "bBox_DuckDBExec",
-      "signature": "bBox_DuckDBExec ( reference ; statement ; {parameters ...} )",
-      "description": "Executes a SQL statement against an open DuckDB reference, optionally with bound parameters."
+      "signature": "bBox_DuckDBExec ( reference ; statements {; parameters …} )",
+      "since": "1.05",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Runs one or more DuckDB SQL statements, with optional bound parameters. Statements can use fmevaluate() and fmtable() to reach FileMaker data, see core_concepts.native_bridge_classes.",
+      "parameters": {
+        "reference": "value returned by bBox_DuckDBOpen",
+        "statements": "one or more statements separated by semicolons",
+        "parameters": "values for the SQL parameters; container data is converted to text"
+      },
+      "result": "Combined query results as delimited text",
+      "error_source": "bBox_LastError($reference)",
+      "example": "bBox_DuckDBExec ( $ref ; \"SELECT c0 AS name FROM fmtable('SELECT name FROM Example')\" )",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_DuckDBExec"
     },
     {
       "name": "bBox_DuckDBClose",
       "signature": "bBox_DuckDBClose ( reference )",
-      "description": "Closes a DuckDB reference opened with bBox_DuckDBOpen."
+      "since": "1.05",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Closes a DuckDB session. The reference is then invalid, and an in-memory database is discarded.",
+      "parameters": {
+        "reference": "value returned by bBox_DuckDBOpen"
+      },
+      "result": "none",
+      "error_source": "rarely returns an error",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_DuckDBClose"
     },
     {
       "name": "bBox_Scp",
-      "signature": "bBox_Scp ( param1 ; param2 {; ...} )",
-      "description": "Transfers files to/from a remote host over SCP."
-    },
-    {
-      "name": "bBox_SQLiteOpen",
-      "signature": "bBox_SQLiteOpen ( path {; options} )",
-      "description": "Opens a SQLite database and returns a reference for bBox_SQLiteExec / bBox_SQLiteOptions / bBox_SQLiteClose. Used on older bBox versions in place of DuckDB."
-    },
-    {
-      "name": "bBox_SQLiteExec",
-      "signature": "bBox_SQLiteExec ( reference ; statement ; {parameters ...} )",
-      "description": "Executes a SQL statement against an open SQLite reference."
-    },
-    {
-      "name": "bBox_SQLiteOptions",
-      "signature": "bBox_SQLiteOptions ( reference ; columnSeparator ; rowSeparator )",
-      "description": "Sets the column/row separators used when formatting SQLite result sets as text."
-    },
-    {
-      "name": "bBox_SQLiteClose",
-      "signature": "bBox_SQLiteClose ( reference )",
-      "description": "Closes a SQLite reference opened with bBox_SQLiteOpen."
+      "signature": "bBox_Scp ( param1 ; param2 {; …} )",
+      "since": "0.99",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Copies files with the scp command. For unattended use set up SSH keys. Server-side it runs as the fmserver account, which needs access to the keys and files.",
+      "parameters": {
+        "param1…": "scp options, source, and destination, one per parameter"
+      },
+      "result": "Error or status messages",
+      "error_source": "bBox_LastError(\"posix\")",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_Scp"
     },
     {
       "name": "bBox_ExecuteSQL",
-      "signature": "bBox_ExecuteSQL ( filename ; sqlQuery {; columnSeparator ; rowSeparator ; arguments ...} )",
-      "description": "Runs a SQL query directly against a file path (e.g. a SQLite/DuckDB file) without a persistent open reference."
+      "signature": "bBox_ExecuteSQL ( filename ; sqlQuery {; columnSeparator ; rowSeparator ; arguments…} )",
+      "since": "0.3",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Runs FileMaker SQL against an open FileMaker file. Unlike FileMaker's native ExecuteSQL, it also supports INSERT, UPDATE, and TRUNCATE. It does not query SQLite or DuckDB files; use the bBox_DuckDB functions for that.",
+      "parameters": {
+        "filename": "name of an open FileMaker file, or \"\" for the current file",
+        "sqlQuery": "a single SQL expression",
+        "columnSeparator": "defaults to tab",
+        "rowSeparator": "defaults to a return",
+        "arguments": "values for ? placeholders"
+      },
+      "result": "Query result as text, or \"?\" on error",
+      "error_source": "bBox_LastError(\"sql\")",
+      "script_step_equivalent": "bBox Execute SQL",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_ExecuteSQL"
     },
     {
       "name": "bBox_JavaScript",
-      "signature": "bBox_JavaScript ( expression {; delimiter ; ...} )",
-      "description": "Evaluates a JavaScript expression using JavaScriptCore, optionally exposing an `fm` bridge object back to FileMaker. Requires libjavascriptcoregtk on Ubuntu.",
-      "script_step_equivalent": "bBox JavaScript"
+      "signature": "bBox_JavaScript ( expression {; delimiter ; …} )",
+      "since": "0.86",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Evaluates JavaScript with JavaScriptCore. Expressions in one call share the same context, and the fm object can call back into FileMaker. For Node.js APIs or packages use bBox_JavaScriptNode.",
+      "parameters": {
+        "expression": "JavaScript expression or script",
+        "delimiter": "text placed between results, or \"JSON\" to get JSON output",
+        "param3…": "additional expressions"
+      },
+      "result": "Result as text",
+      "error_source": "bBox_LastError(\"js\")",
+      "script_step_equivalent": "bBox JavaScript",
+      "notes": "The script step only accepts a single expression.",
+      "example": "bBox_JavaScript ( \"fm.executesql ('SELECT category,name FROM EXAMPLE')\" ; \"JSON\" )",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_JavaScript"
     },
     {
       "name": "bBox_JavaScriptNode",
-      "signature": "bBox_JavaScriptNode ( mode ; text ; script {; param1 ; ...} )",
-      "description": "Runs JavaScript using a Node.js engine rather than JavaScriptCore, for access to the Node ecosystem/APIs."
+      "signature": "bBox_JavaScriptNode ( mode ; text ; script {; param1 ; …} )",
+      "since": "0.99",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Runs a script with Node.js, by default using the copy installed with FileMaker Server.",
+      "parameters": {
+        "mode": {
+          "4": "run asynchronously (don't wait for output)",
+          "16": "use the alternate command path (macOS /usr/local/bin/node, Ubuntu /usr/bin/node)",
+          "32": "combine stdout and stderr",
+          "64": "expand .zip container parameters and pass the folder path instead",
+          "128": "ignore errors, so any output is returned instead of \"?\""
+        },
+        "text": "text sent to stdin",
+        "script": "POSIX path or container reference of the script file, not the script text itself",
+        "param1…": "additional arguments"
+      },
+      "result": "stdout of the script",
+      "error_source": "bBox_LastError(\"js\")",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_JavaScriptNode"
     },
     {
       "name": "bBox_Python3Run",
-      "signature": "bBox_Python3Run ( mode ; script {; text ; param1 ; ...} )",
-      "description": "Runs a Python 3 script in a fresh interpreter invocation (simpler, non-persistent alternative to the Compile/Execute/GetVar/SetVar/Finalize session-based Python functions). Has special Linux dependency requirements.",
-      "script_step_equivalent": "bBox Python3 Run"
+      "signature": "bBox_Python3Run ( mode ; script {; text ; param1 ; …} )",
+      "since": "0.90",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Runs a Python 3 script in its own process. It is thread safe and simpler than the Compile/Execute functions, but the fm module is not available. Extra parameters are available in Python as sys.argv.",
+      "parameters": {
+        "mode": {
+          "0": "convert both input and output line endings",
+          "1": "skip converting carriage returns (FileMaker's line ending) to new lines on input",
+          "2": "skip converting new lines to carriage returns on output",
+          "3": "don't convert input or output line endings",
+          "4": "run asynchronously (don't wait for output)",
+          "16": "use the alternate command path (macOS /usr/bin/python3, Ubuntu /usr/local/bin/python3)",
+          "32": "combine stdout and stderr"
+        },
+        "script": "Python source text",
+        "text": "text sent to stdin",
+        "param1…": "additional python3 arguments"
+      },
+      "result": "stdout of the script",
+      "error_source": "bBox_LastError(-3)",
+      "script_step_equivalent": "bBox Python3 Run",
+      "notes": "Default paths are /usr/local/bin/python3 (macOS) and /usr/bin/python3 (Ubuntu). Use mode 32 while testing to see Python error messages.",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_Python3Run"
     },
     {
       "name": "bBox_PythonCompile",
       "signature": "bBox_PythonCompile ( mode ; script )",
-      "description": "Compiles Python code into a persistent interpreter session, paired with bBox_PythonExecute / bBox_PythonEval / bBox_PythonGetVar / bBox_PythonSetVar / bBox_PythonFinalize."
+      "since": "0.50",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Starts the embedded Python environment and compiles a script, to be run with bBox_PythonExecute. Only one Python environment exists per process, so overlapping PSoS or scheduled scripts need their own locking. Call bBox_PythonFinalize when done.",
+      "parameters": {
+        "mode": {
+          "0": "convert both input and output line endings",
+          "1": "skip converting carriage returns (FileMaker's line ending) to new lines on input",
+          "8": "keep any previous Python globals",
+          "9": "modes 1 and 8 combined"
+        },
+        "script": "Python source text"
+      },
+      "result": "Session reference, currently always -3",
+      "error_source": "bBox_LastError($reference)",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_PythonCompile"
     },
     {
       "name": "bBox_PythonExecute",
       "signature": "bBox_PythonExecute ( mode )",
-      "description": "Executes the previously compiled Python session code."
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Runs the script previously compiled with bBox_PythonCompile. It can be called more than once per compile. Use bBox_PythonSetVar beforehand to set inputs and bBox_PythonGetVar afterwards to get values.",
+      "parameters": {
+        "mode": {
+          "0": "capture stdout as the function result",
+          "4": "don't capture stdout"
+        }
+      },
+      "result": "Text the script printed to stdout",
+      "error_source": "bBox_LastError(-3)"
     },
     {
       "name": "bBox_PythonEval",
       "signature": "bBox_PythonEval ( reference ; expression )",
-      "description": "Evaluates a Python expression within an existing Python session/reference and returns its value."
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Evaluates a Python expression or simple function call in the current Python environment. bBox_PythonCompile must be called first.",
+      "parameters": {
+        "reference": "value returned by bBox_PythonCompile",
+        "expression": "a single Python expression (not statements)"
+      },
+      "result": "Value of the expression, converted to a FileMaker type",
+      "error_source": "bBox_LastError($reference)"
     },
     {
       "name": "bBox_PythonGetVar",
       "signature": "bBox_PythonGetVar ( name )",
-      "description": "Retrieves the value of a variable from the active Python session."
+      "since": "0.51",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Gets the value of a Python global variable. Call it before bBox_PythonFinalize, which releases all globals.",
+      "parameters": {
+        "name": "Python global variable name"
+      },
+      "result": "Date, number, or text value; empty if the variable doesn't exist",
+      "error_source": "bBox_LastError(-3)",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_PythonGetVar"
     },
     {
       "name": "bBox_PythonSetVar",
-      "signature": "bBox_PythonSetVar ( name ; value {; type} )",
-      "description": "Sets a variable's value in the active Python session, optionally specifying its Python type."
+      "signature": "bBox_PythonSetVar ( name ; value {; asType} )",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Creates or replaces a Python global variable. Call it after bBox_PythonCompile and before bBox_PythonExecute.",
+      "parameters": {
+        "name": "Python global variable name",
+        "value": "container, number, or text value",
+        "asType": {
+          "b": "bool",
+          "d": "date",
+          "f": "float",
+          "F": "bytearray (container file data or text)",
+          "i": "int",
+          "m": "datetime",
+          "s": "str (default)"
+        }
+      },
+      "result": "none",
+      "error_source": "none",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_PythonSetVar"
     },
     {
       "name": "bBox_PythonFinalize",
       "signature": "bBox_PythonFinalize",
-      "description": "Tears down/finalizes the active Python session started with bBox_PythonCompile."
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Releases the current Python environment and all of its variables.",
+      "result": "none",
+      "error_source": "bBox_LastError(-3)",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_PythonFinalize"
     },
     {
       "name": "bBox_Ruby",
-      "signature": "bBox_Ruby ( mode ; text ; param1 {; param2 ; ... ; param5} )",
-      "description": "Executes a Ruby script, analogous to bBox_Bash/bBox_Python3Run for the Ruby interpreter."
+      "signature": "bBox_Ruby ( mode ; text {; param1 ; …} )",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Runs a Ruby script using the ruby command. Supports container references.",
+      "parameters": {
+        "mode": {
+          "0": "convert both input and output line endings",
+          "1": "skip converting carriage returns (FileMaker's line ending) to new lines on input",
+          "2": "skip converting new lines to carriage returns on output",
+          "3": "don't convert input or output line endings",
+          "4": "run asynchronously (don't wait for output)",
+          "16": "use the alternate command path (/usr/local/bin/ruby)"
+        },
+        "text": "script or input text, sent to stdin",
+        "param1…": "additional ruby options"
+      },
+      "result": "stdout of the script",
+      "error_source": "bBox_LastError(\"posix\")",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_Ruby"
     },
     {
       "name": "bBox_JQ",
-      "signature": "bBox_JQ ( mode ; text ; param1 {; ...} )",
-      "description": "Runs a jq filter/expression against JSON text — useful for JSON transformations beyond FileMaker's native JSON functions."
+      "signature": "bBox_JQ ( mode ; text ; param1 {; …} )",
+      "since": "0.95",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Runs a jq filter on JSON text. jq is bundled on macOS; on Ubuntu install it with: sudo apt install jq",
+      "parameters": {
+        "mode": {
+          "0": "convert both input and output line endings",
+          "1": "skip converting carriage returns (FileMaker's line ending) to new lines on input",
+          "2": "skip converting new lines to carriage returns on output",
+          "3": "don't convert input or output line endings"
+        },
+        "text": "JSON text",
+        "param1…": "jq filter and options, one per parameter"
+      },
+      "result": "jq output",
+      "error_source": "bBox_LastError(\"posix\")",
+      "script_step_equivalent": "bBox JQ",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_JQ"
     },
     {
       "name": "bBox_EvaluateList",
       "signature": "bBox_EvaluateList ( values ; expression {; delimiter} )",
-      "description": "Evaluates a calculation expression once per item in a delimited list of values, useful for list-based transformations."
+      "since": "0.70",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Evaluates a FileMaker expression once for each value in a list and combines the results. In the expression, $v is the current value and $i is its number, starting at 1.",
+      "parameters": {
+        "values": "delimited list of values",
+        "expression": "FileMaker calculation text, as with Evaluate",
+        "delimiter": "defaults to a return; \"\" treats each character as a value"
+      },
+      "result": "Combined results as text",
+      "error_source": "none; returns \"?\" on error",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_EvaluateList"
     },
     {
       "name": "bBox_Grep",
-      "signature": "bBox_Grep ( mode ; text ; param1 {; param2 ; param3} )",
-      "description": "Searches/extracts text using regular expressions (grep-style pattern matching)."
+      "signature": "bBox_Grep ( mode ; text ; param1 {; param2 ; …} )",
+      "since": "0.3",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Searches text, or a file, for patterns using the grep command. Common options are -E (extended regular expressions), -i (ignore case), -o (only matching text), and -v (invert).",
+      "parameters": {
+        "mode": {
+          "0": "convert both input and output line endings",
+          "1": "skip converting carriage returns (FileMaker's line ending) to new lines on input",
+          "2": "skip converting new lines to carriage returns on output",
+          "3": "don't convert input or output line endings"
+        },
+        "text": "text to search, or \"\" if passing a file path in a later parameter",
+        "param1…": "search pattern, options, or file path, one per parameter"
+      },
+      "result": "grep output",
+      "error_source": "bBox_LastError(\"posix\")",
+      "script_step_equivalent": "bBox Grep",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_Grep"
     },
     {
       "name": "bBox_SplitText",
       "signature": "bBox_SplitText ( text ; position ; length ; skipRepeats ; separator1 ; separator2 ; delimiter )",
-      "description": "Splits text into components based on position/length and separator rules."
+      "since": "0.99",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Replaces one or two separators with a delimiter, within a range of the text. Useful for splitting text into lines.",
+      "parameters": {
+        "text": "source text",
+        "position": "index at which to start",
+        "length": "index of the last character to scan",
+        "skipRepeats": "True to treat adjacent separators as one",
+        "separator1": "first separator, often a tab or space",
+        "separator2": "second separator, often a return",
+        "delimiter": "text that replaces the separators"
+      },
+      "result": "Converted text",
+      "error_source": "none",
+      "example": "bBox_SplitText ( $text ; 0 ; 9999 ; 0 ; \":\" ; ¶ ; ¶ )",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_SplitText"
     },
     {
       "name": "bBox_ParsePositionList",
-      "signature": "bBox_ParsePositionList ( ... )",
-      "description": "Parses a position list (as used for layout element XML) for ad-hoc searches of layout elements."
+      "signature": "bBox_ParsePositionList ( text )",
+      "since": "1.04",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Converts a position list, in the same form as the cut command's field list, into a string of flags showing which positions are selected.",
+      "parameters": {
+        "text": "position list, such as \"2-3,7\""
+      },
+      "result": "Text of 0 and 1 characters, with a trailing \"+\" if the last range is open-ended",
+      "error_source": "none",
+      "example": "bBox_ParsePositionList ( \"2-3,7\" ) = \"0110001\"",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_ParsePositionList"
     },
     {
       "name": "bBox_GetCharacterStyle",
       "signature": "bBox_GetCharacterStyle ( text ; position )",
-      "description": "Returns character-level style information (e.g. font/format) at a given position in styled text."
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Returns the font, size, style, and color of the character at a position in styled text.",
+      "parameters": {
+        "text": "styled text",
+        "position": "character position; -1 for the text's default style"
+      },
+      "result": "Return-delimited list: font name, font ID, an unused blank line, font size, style, color",
+      "error_source": "bBox_LastError(\"util\")",
+      "script_step_equivalent": "bBox Get Character Style",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_GetCharacterStyle"
     },
     {
       "name": "bBox_Sort",
-      "signature": "bBox_Sort ( mode ; input ; param1 {; param2 ; param3} )",
-      "description": "Sorts a list of values according to the given mode and parameters."
+      "signature": "bBox_Sort ( mode ; text {; param1 ; …} )",
+      "since": "0.3",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Sorts lines of text with the sort command, or checks whether they are already sorted. Common options are -k (key field) and -u (unique).",
+      "parameters": {
+        "mode": {
+          "0": "convert both input and output line endings",
+          "1": "skip converting carriage returns (FileMaker's line ending) to new lines on input",
+          "2": "skip converting new lines to carriage returns on output",
+          "3": "don't convert input or output line endings",
+          "4": "run asynchronously (don't wait for output)"
+        },
+        "text": "text to sort, or \"\" if passing a file path in a later parameter",
+        "param1…": "sort options or file paths, one per parameter"
+      },
+      "result": "Sorted text; when checking sortedness, unsorted input returns \"?\" with error 1",
+      "error_source": "bBox_LastError(\"posix\")",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_Sort"
     },
     {
       "name": "bBox_FileRead",
       "signature": "bBox_FileRead ( path ; type {; offset ; filename} )",
-      "description": "Reads a file from disk as text or container data, with optional byte offset and target filename for the container result."
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Reads a file from disk, as text or as container data.",
+      "parameters": {
+        "path": "POSIX path",
+        "type": {
+          "File or 0": "raw file for a container",
+          "O or 1": "container data using the best matching type for the content (default)",
+          "string or 2": "UTF-8 text",
+          "U or 3": "UTF-16 text"
+        },
+        "offset": "byte offset at which to start reading",
+        "filename": "file name to use for the container instead of the source file's name"
+      },
+      "result": "Text or container data",
+      "error_source": "bBox_LastError(\"posix\")",
+      "script_step_equivalent": "bBox File Read",
+      "notes": "Only the first character of type is used, and it is case sensitive: \"s\" is lower case, \"F\", \"O\" and \"U\" are upper case."
     },
     {
       "name": "bBox_FileWrite",
-      "signature": "bBox_FileWrite ( data ; path {; append} )",
-      "description": "Writes text or container data to a file on disk, optionally appending rather than overwriting."
+      "signature": "bBox_FileWrite ( data ; path {; append ; unzip} )",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Writes text (as UTF-8) or container data to a file.",
+      "parameters": {
+        "data": "text or container reference",
+        "path": "POSIX path",
+        "append": "True to add to the end of an existing file",
+        "unzip": "True to also write out a decompressed copy of a .zip file"
+      },
+      "result": "Number of bytes written, negative on error",
+      "error_source": "bBox_LastError(\"posix\")",
+      "script_step_equivalent": "bBox File Write"
     },
     {
       "name": "bBox_FileStatus",
-      "signature": "bBox_FileStatus ( path {; parameter} )",
-      "description": "Returns status/metadata information about a file or directory path (existence, size, permissions, etc. depending on parameter)."
+      "signature": "bBox_FileStatus ( filePath {; parameter} )",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Runs the OS stat command on a file or folder to get size, permissions, modification times, and so on. Output format differs between macOS and Ubuntu.",
+      "parameters": {
+        "filePath": "POSIX path",
+        "parameter": "additional stat option, see 'man stat'"
+      },
+      "result": "stat output as text",
+      "error_source": "bBox_LastError(\"posix\")",
+      "script_step_equivalent": "bBox File Status"
     },
     {
       "name": "bBox_FileSymLink",
-      "signature": "bBox_FileSymLink ( sourcePath ; destinationPath {; useHardLink} )",
-      "description": "Creates a symbolic link (or optionally a hard link) between two file paths."
+      "signature": "bBox_FileSymLink ( sourcePath ; destinationPath {; hardLink} )",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Creates a symbolic link, or optionally a hard link. If the destination is an existing folder, the link is created inside it using the source's name.",
+      "parameters": {
+        "sourcePath": "POSIX path of the existing file or folder",
+        "destinationPath": "POSIX path for the link",
+        "hardLink": "True for a hard link (files only)"
+      },
+      "result": "Path of the link created, empty on error",
+      "error_source": "bBox_LastError(\"posix\")",
+      "script_step_equivalent": "bBox File Symlink"
     },
     {
       "name": "bBox_LastError",
       "signature": "bBox_LastError ( reference )",
-      "description": "Returns the last error for a given function family/reference (e.g. \"posix\" for shell-type calls, or a session/reference number for stateful engines)."
+      "since": "0.50",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Returns the last error for a function family or session. Call it before closing or finalizing the session.",
+      "parameters": {
+        "reference": "one of the values in error_references, or a reference returned by bBox_DuckDBOpen"
+      },
+      "result": "0 if no error, otherwise the error number, a return, and any message text",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_LastError"
     },
     {
       "name": "bBox_MimeTypeForPath",
       "signature": "bBox_MimeTypeForPath ( path )",
-      "description": "Returns the MIME type inferred for a given file path."
+      "since": "0.99",
+      "compatibility": ["macOS", "Client"],
+      "description": "Returns the MIME type for a file.",
+      "parameters": {
+        "path": "POSIX path"
+      },
+      "result": "MIME type such as \"image/png\", or \"\" if there is no file at the path",
+      "error_source": "none",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_MimeTypeForPath"
     },
     {
       "name": "bBox_GraphicsMagick",
-      "signature": "bBox_GraphicsMagick ( mode ; param1 ; param2 {; param3 ; ...} )",
-      "since": "0.98 (script step)",
-      "description": "Performs image conversion/manipulation using GraphicsMagick. Requires extra OS dependencies on Ubuntu.",
-      "script_step_equivalent": "bBox GraphicsMagick"
+      "signature": "bBox_GraphicsMagick ( mode ; param1 {; param2 ; …} )",
+      "since": "0.98",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Runs the GraphicsMagick gm command to convert, modify, compare, or describe images. Container references can be used as source files but not destinations.",
+      "parameters": {
+        "mode": {
+          "0": "wait for completion",
+          "4": "run asynchronously (don't wait for output)",
+          "16": "use the alternate command path (macOS /opt/homebrew/bin, Ubuntu /usr/local/bin)",
+          "32": "combine stdout and stderr"
+        },
+        "param1…": "gm subcommand, options, and paths, one per parameter"
+      },
+      "result": "gm output",
+      "error_source": "bBox_LastError(\"posix\")",
+      "script_step_equivalent": "bBox GraphicsMagick",
+      "notes": "Bundled on macOS, except in version 1.06 which required a separate install. Ubuntu needs GraphicsMagick installed.",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_GraphicsMagick"
     },
     {
       "name": "bBox_Sips",
-      "signature": "bBox_Sips ( mode ; param1 {; param2 ; ...} )",
-      "description": "Performs image conversion/manipulation using macOS's built-in sips tool (macOS only)."
+      "signature": "bBox_Sips ( mode ; param1 {; param2 ; …} )",
+      "since": "0.98",
+      "compatibility": ["WPE", "WebDirect", "Server", "macOS", "Client"],
+      "description": "Runs the macOS sips command to convert or modify images. macOS only; use bBox_GraphicsMagick on Ubuntu. Container references can be used as source files but not destinations.",
+      "parameters": {
+        "mode": {
+          "0": "wait for completion",
+          "4": "run asynchronously (don't wait for output)",
+          "32": "combine stdout and stderr"
+        },
+        "param1…": "sips options and paths, one per parameter"
+      },
+      "result": "sips output",
+      "error_source": "bBox_LastError(\"posix\")",
+      "script_step_equivalent": "bBox Sips",
+      "example": "bBox_Sips ( 32 ; \"-s\" ; \"format\" ; \"heic\" ; \"/tmp/Earth.png\" ; \"--out\" ; \"/tmp/Earth.heic\" )",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_Sips"
     },
     {
       "name": "bBox_PasteboardFlavors",
       "signature": "bBox_PasteboardFlavors ( {item} )",
-      "description": "Lists the data flavors/types currently available on the system pasteboard (clipboard)."
+      "since": "0.3",
+      "compatibility": ["macOS", "Client"],
+      "description": "Lists the types (flavors) of data on the macOS clipboard.",
+      "parameters": {
+        "item": "item index starting at 1; omit for all items"
+      },
+      "result": "Return-delimited list of UTI codes",
+      "error_source": "none",
+      "script_step_equivalent": "bBox Pasteboard Flavors",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_PasteboardFlavors"
     },
     {
       "name": "bBox_PasteboardGet",
       "signature": "bBox_PasteboardGet ( mode ; item ; flavor )",
-      "description": "Retrieves data of a given flavor/type from the system pasteboard."
+      "since": "0.3",
+      "compatibility": ["macOS", "Client"],
+      "description": "Gets clipboard data of the given flavor as text.",
+      "parameters": {
+        "mode": {
+          "3": "UTF-8 text encoding",
+          "4": "UTF-16 text encoding"
+        },
+        "item": "item index, usually 1",
+        "flavor": "UTI code, see bBox_PasteboardFlavors"
+      },
+      "result": "Clipboard data as text, or \"?\" if the flavor doesn't exist",
+      "error_source": "bBox_LastError(\"util\")",
+      "script_step_equivalent": "bBox Pasteboard Get",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_PasteboardGet"
     },
     {
       "name": "bBox_PasteboardSet",
-      "signature": "bBox_PasteboardSet ( mode ; flavor )",
-      "description": "Writes data of a given flavor/type to the system pasteboard."
+      "signature": "bBox_PasteboardSet ( mode ; flavor ; data )",
+      "since": "0.3",
+      "compatibility": ["macOS", "Client"],
+      "description": "Replaces the clipboard contents with text of the given flavor. Any previous contents are cleared, so only one flavor can be set.",
+      "parameters": {
+        "mode": {
+          "3": "UTF-8 text encoding",
+          "4": "UTF-16 text encoding"
+        },
+        "flavor": "UTI code for the data",
+        "data": "text to place on the clipboard"
+      },
+      "result": "0, or a pasteboard error code",
+      "error_source": "bBox_LastError(\"util\")",
+      "script_step_equivalent": "bBox Pasteboard Set",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_PasteboardSet"
     },
     {
       "name": "bBox_PerformKeystrokes",
-      "signature": "bBox_PerformKeystrokes ( text {; ...} )",
-      "description": "Simulates keyboard input to the active application (macOS UI automation)."
+      "signature": "bBox_PerformKeystrokes ( text {; …} )",
+      "since": "0.80",
+      "compatibility": ["macOS", "Client"],
+      "description": "Types text into FileMaker as if the user had typed it. If a parameter starts with @ it is treated as a command key combination, with ^ for Control, _ for Option, $ for Shift, and ~ for a half-second pause.",
+      "parameters": {
+        "text…": "text to type, one or more parameters"
+      },
+      "result": "none",
+      "error_source": "none",
+      "script_step_equivalent": "bBox Perform Keystrokes",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_PerformKeystrokes"
     },
     {
       "name": "bBox_MacCalendar",
-      "signature": "bBox_MacCalendar ( operation {; parameter1 ; parameter2} )",
-      "description": "Reads or manipulates macOS Calendar (EventKit) data."
+      "signature": "bBox_MacCalendar ( operation ; parameter1 {; parameter2} )",
+      "since": "1.0.3",
+      "compatibility": ["macOS", "Client"],
+      "description": "Lists macOS calendars, or requests access to calendars or reminders. Work in progress, so it may change.",
+      "parameters": {
+        "operation": "\"listCalendars\" or \"requestAccess\"",
+        "parameter1": "\"events\" or \"reminders\"",
+        "parameter2": "with requestAccess, a FileMaker calculation to evaluate once access is granted"
+      },
+      "result": "For listCalendars, details of each calendar",
+      "error_source": "bBox_LastError(\"maccal\")",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_MacCalendar"
     },
     {
       "name": "bBox_MacNotificationsGetSettings",
-      "signature": "bBox_MacNotificationsGetSettings ( ... )",
-      "description": "Returns the current macOS notification settings for the application."
+      "signature": "bBox_MacNotificationsGetSettings",
+      "compatibility": ["macOS", "Client"],
+      "description": "Returns the macOS Notification Center settings for FileMaker.",
+      "result": "One setting per line",
+      "error_source": "none",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_MacNotificationsGetSettings"
     },
     {
       "name": "bBox_SetEnvironmentVariable",
       "signature": "bBox_SetEnvironmentVariable ( name ; value )",
-      "description": "Sets an OS environment variable visible to subsequently launched child processes (e.g. shell/Python/Ruby calls)."
+      "since": "0.99",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Sets, changes, or clears an environment variable for the current process and any commands it later runs.",
+      "parameters": {
+        "name": "variable name, such as PATH",
+        "value": "new value, or \"\" to unset"
+      },
+      "result": "none",
+      "error_source": "none",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_SetEnvironmentVariable"
     },
     {
       "name": "bBox_SysCtl",
       "signature": "bBox_SysCtl ( {mib} )",
-      "description": "Reads low-level system control (sysctl) values from the OS."
+      "since": "0.99.11",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Returns one or all OS kernel and hardware settings (sysctl values). On Ubuntu many values need sudo access and won't be available.",
+      "parameters": {
+        "mib": "name of a single value, such as \"hw.ncpu\"; omit for all"
+      },
+      "result": "The value, or a list of names and values",
+      "error_source": "bBox_LastError(\"posix\")",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_SysCtl"
     },
     {
       "name": "bBox_WebViewLoadHTML",
       "signature": "bBox_WebViewLoadHTML ( window ; webviewer ; HTML {; baseurl} )",
-      "description": "Loads raw HTML content into a named WebViewer object on a layout."
+      "compatibility": ["macOS", "Client"],
+      "description": "Loads HTML text into a web viewer. Any previous content must have finished loading, so check bBox_WebViewIsLoading first.",
+      "parameters": {
+        "window": "window position, 1 = frontmost FileMaker document window",
+        "webviewer": "position of the web viewer within the window, 1 = first",
+        "HTML": "HTML text",
+        "baseurl": "base for relative URLs"
+      },
+      "result": "none",
+      "error_source": "none; returns \"?\" on error",
+      "script_step_equivalent": "bBox WebView Load HTML"
     },
     {
       "name": "bBox_WebViewLoadFile",
       "signature": "bBox_WebViewLoadFile ( window ; webviewer ; path )",
-      "description": "Loads a local file into a named WebViewer object."
+      "compatibility": ["macOS", "Client"],
+      "description": "Loads a local file into a web viewer. The page can also read other files in the same folder.",
+      "parameters": {
+        "window": "window position, 1 = frontmost FileMaker document window",
+        "webviewer": "position of the web viewer within the window, 1 = first",
+        "path": "POSIX path"
+      },
+      "result": "none",
+      "error_source": "none; returns \"?\" on error",
+      "script_step_equivalent": "bBox WebView Load File"
     },
     {
       "name": "bBox_WebViewEvaluateJavaScript",
       "signature": "bBox_WebViewEvaluateJavaScript ( window ; webviewer ; script {; handlerFileName ; handlerScriptName} )",
-      "description": "Runs JavaScript inside a WebViewer, optionally calling back into a FileMaker script/handler with the result."
+      "compatibility": ["macOS", "Client"],
+      "description": "Runs JavaScript in a web viewer. The result is returned asynchronously, by calling the handler script if one is given.",
+      "parameters": {
+        "window": "window position, 1 = frontmost FileMaker document window",
+        "webviewer": "position of the web viewer within the window, 1 = first",
+        "script": "JavaScript text",
+        "handlerFileName": "FileMaker file containing the handler script",
+        "handlerScriptName": "FileMaker script to call with the result"
+      },
+      "result": "The JavaScript text that was submitted, not its result",
+      "error_source": "none; returns \"?\" on error",
+      "script_step_equivalent": "bBox WebView Evaluate JS",
+      "notes": "Give both handler parameters or neither."
     },
     {
       "name": "bBox_WebViewIsLoading",
       "signature": "bBox_WebViewIsLoading ( window ; webviewer )",
-      "description": "Returns whether a WebViewer is currently loading content."
+      "compatibility": ["macOS", "Client"],
+      "description": "Returns whether a web viewer is still loading.",
+      "parameters": {
+        "window": "window position, 1 = frontmost FileMaker document window",
+        "webviewer": "position of the web viewer within the window, 1 = first"
+      },
+      "result": "1 if loading, otherwise 0",
+      "error_source": "none; returns \"?\" on error"
     },
     {
       "name": "bBox_WebViewEstimatedProgress",
       "signature": "bBox_WebViewEstimatedProgress ( window ; webviewer )",
-      "description": "Returns the estimated load progress (0-1) of a WebViewer."
+      "compatibility": ["macOS", "Client"],
+      "description": "Returns how much of the page has loaded.",
+      "parameters": {
+        "window": "window position, 1 = frontmost FileMaker document window",
+        "webviewer": "position of the web viewer within the window, 1 = first"
+      },
+      "result": "Number from 0 to 1",
+      "error_source": "none; returns \"?\" on error"
     },
     {
       "name": "bBox_WebViewTitle",
       "signature": "bBox_WebViewTitle ( window ; webviewer )",
-      "description": "Returns the page title currently loaded in a WebViewer."
+      "compatibility": ["macOS", "Client"],
+      "description": "Returns the title of the page in a web viewer.",
+      "parameters": {
+        "window": "window position, 1 = frontmost FileMaker document window",
+        "webviewer": "position of the web viewer within the window, 1 = first"
+      },
+      "result": "Page title",
+      "error_source": "none; returns \"?\" on error"
     },
     {
       "name": "bBox_URLHandlerInfo",
       "signature": "bBox_URLHandlerInfo ( scheme )",
-      "description": "Returns information about which application registers/handles a given URL scheme."
+      "compatibility": ["macOS", "Client"],
+      "description": "Returns information about the default application for a URL scheme.",
+      "parameters": {
+        "scheme": "scheme name, such as \"http\""
+      },
+      "result": "JSON with the application's Info.plist values, empty if there is no handler",
+      "error_source": "none"
     },
     {
       "name": "bBox_FM_API_URL",
-      "signature": "bBox_FM_API_URL ( ... )",
-      "description": "Returns a URL usable for calling FileMaker's own Data/Admin API from within the current session/context."
+      "signature": "bBox_FM_API_URL ( connectionType ; hostname {; database ; port} )",
+      "since": "1.04",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Builds the base URL for a FileMaker Admin, Data, or OData API endpoint.",
+      "parameters": {
+        "connectionType": "\"ADMIN\", \"DATA\", or \"ODATA\"; for FileMaker Cloud use \"CADMIN\", \"CDATA\", or \"CODATA\"",
+        "hostname": "server host name or IP address",
+        "database": "database name; required except for ADMIN and CADMIN",
+        "port": "port, if not the default 443"
+      },
+      "result": "URL with a trailing slash",
+      "error_source": "bBox_LastError(\"curl\")",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_FM_API_URL"
     },
     {
       "name": "bBox_ReferenceInfo",
       "signature": "bBox_ReferenceInfo ( reference )",
-      "description": "Returns diagnostic information about an open reference (DuckDB/SQLite/XPath/Python session, etc.)."
+      "since": "0.99",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Returns internal details of a FileMaker variable or field value, such as its native type, size, and locale. It does not describe database or Python session references.",
+      "parameters": {
+        "reference": "variable or field"
+      },
+      "result": "Return-delimited list of attributes",
+      "error_source": "none",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_ReferenceInfo"
     },
     {
       "name": "bBox_SessionInfo",
       "signature": "bBox_SessionInfo",
-      "description": "Returns diagnostic information about the current bBox session."
+      "since": "0.99",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Returns FileMaker, OS, process, and resource usage values for the current environment.",
+      "result": "Key/value pairs, one per line",
+      "error_source": "none",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_SessionInfo"
     },
     {
       "name": "bBox_StackBacktrace",
       "signature": "bBox_StackBacktrace",
-      "description": "Returns a stack backtrace for debugging plug-in crashes or hangs."
+      "since": "0.99.14",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Lists the native C/C++ function calls that led to this call, most recent first. For debugging.",
+      "result": "One line per frame",
+      "error_source": "none",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_StackBacktrace"
     },
     {
       "name": "bBox_ThreadInfo",
       "signature": "bBox_ThreadInfo",
-      "description": "Returns diagnostic information about the current execution thread — useful when debugging thread-safety issues with stateful bBox functions."
+      "since": "0.99",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Returns CPU usage and settings for each thread in the current process. Values differ between macOS and Ubuntu.",
+      "result": "One row per thread",
+      "error_source": "none",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_ThreadInfo"
     },
     {
       "name": "bBox_Version",
       "signature": "bBox_Version ( {versionFormat} )",
-      "description": "Returns the installed bBox plug-in version, or '?' if bBox is not installed/registered — useful as an install-check before triggering an installation step."
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Returns the installed bBox version. FileMaker returns \"?\" if bBox is not installed, so this is a useful check before running an install step.",
+      "parameters": {
+        "versionFormat": "\"short\" (default), \"long\", \"extended\" (adds build number and date), \"platform\", or \"autoupdate\" (zero-padded)"
+      },
+      "result": "Version text",
+      "script_step_equivalent": "bBox Version",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_Version"
     },
     {
       "name": "bBox_XPathInitializeFromText",
       "signature": "bBox_XPathInitializeFromText ( mode ; text {; options ; namespaceValues} )",
-      "description": "Loads XML text into an XPath context (with optional namespace bindings) for querying with bBox_XPathEvaluate."
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Parses XML text and sets up the XPath environment. Follow with bBox_XPathEvaluate, then bBox_XPathFinalize.",
+      "parameters": {
+        "mode": {
+          "0": "convert line endings to new lines (recommended, otherwise all errors are reported on line 1)",
+          "1": "skip that conversion"
+        },
+        "text": "XML source",
+        "options": "libxml2 parser options separated by commas or spaces; omit for the defaults (DTDATTR, PEDANTIC, RECOVER, XINCLUDE), or \"\" for none",
+        "namespaceValues": "return-delimited pairs of namespace prefix then URI"
+      },
+      "result": "Session reference, always -4",
+      "error_source": "bBox_LastError(\"xpath\")",
+      "notes": "With the default RECOVER option, messages may be reported even though the XML was usable.",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_XPathInitializeFromText"
     },
     {
       "name": "bBox_XPathEvaluate",
       "signature": "bBox_XPathEvaluate ( expression {; delimiter} )",
-      "description": "Evaluates an XPath expression against the XML loaded by bBox_XPathInitializeFromText."
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Evaluates an XPath expression against the XML loaded by bBox_XPathInitializeFromText. Use prefixes registered there with namespaceValues for namespaced XML.",
+      "parameters": {
+        "expression": "XPath expression",
+        "delimiter": "text placed between result nodes"
+      },
+      "result": "Result as text",
+      "error_source": "bBox_LastError(\"xpath\")",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_XPathEvaluate"
     },
     {
       "name": "bBox_XPathFinalize",
       "signature": "bBox_XPathFinalize",
-      "description": "Releases the XPath context created by bBox_XPathInitializeFromText."
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Releases the XPath environment created by bBox_XPathInitializeFromText.",
+      "result": "none",
+      "error_source": "bBox_LastError(\"xpath\")",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_XPathFinalize"
     },
     {
-      "name": "bBox_Zsh",
-      "signature": "bBox_Zsh ( mode text {; param1 ; ... ; param5} )",
-      "description": "Runs text as a Zsh script with optional parameters",
+      "name": "bBox_MacNotification",
+      "signature": "bBox_MacNotification ( queue ; delay ; titleList )",
+      "since": "1.05",
+      "compatibility": ["macOS", "Client"],
+      "description": "Shows a macOS notification from FileMaker.",
+      "parameters": {
+        "queue": "notification identifier; reusing a name replaces the earlier notification",
+        "delay": "number of seconds, currently ignored (notifications are shown immediately)",
+        "titleList": "return-delimited list: title, subtitle, body"
+      },
+      "result": "none",
+      "error_source": "none; returns \"?\" on error",
+      "script_step_equivalent": "bBox Mac Notification",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_MacNotification"
     },
     {
-      "name": "bBox Text Window Action",
-      "signature": "bBox Text Window Action [ destination ; reference ; operation ; parameter1 ; parameter2 )",
-      "description": "Script step to set, get, or perform action on a previously created text window. Operations include setting the window title, getting or setting the selection range, getting contents as text or HTML, or setting the window title. macOS only."
+      "name": "bBox_WebViewHistory",
+      "signature": "bBox_WebViewHistory ( window ; webviewer )",
+      "compatibility": ["macOS", "Client"],
+      "description": "Returns the back/forward history of a web viewer.",
+      "parameters": {
+        "window": "window position, 1 = frontmost FileMaker document window",
+        "webviewer": "position of the web viewer within the window, 1 = first"
+      },
+      "result": "JSON array of objects with URL, title, and initialURL",
+      "error_source": "none; returns \"?\" on error",
+      "notes": "Not on the wiki's function list. The calculation dialog also shows a path parameter, but the function accepts only two parameters."
     },
     {
-      "name": "bBox Text Window Open",
-      "signature": "bBox Text Window Open [ destination ; title ; input type ; frame ]",
-      "description": "Script step to create a new text window. macOS only."
+      "name": "bBox_HTTP_POST",
+      "signature": "bBox_HTTP_POST ( base ; path ; credentials ; data )",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Sends an HTTP POST with JSON content, mainly for FileMaker's own APIs. Get the base URL from bBox_FM_API_URL. For anything else, or for control over headers and TLS, use bBox_Curl.",
+      "parameters": {
+        "base": "base URL, used as is",
+        "path": "rest of the URL, will be URL encoded; may be blank",
+        "credentials": "\"account:password\"",
+        "data": "JSON body; {} is sent if blank"
+      },
+      "result": "Response body",
+      "error_source": "bBox_LastError(\"curl\")"
+    },
+    {
+      "name": "bBox_Syslog",
+      "signature": "bBox_Syslog ( priority ; message )",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Writes a message to the system log. Read it with 'log' on macOS or 'journalctl' on Ubuntu.",
+      "parameters": {
+        "priority": {
+          "0": "Emergency",
+          "1": "Alert",
+          "2": "Critical",
+          "3": "Error",
+          "4": "Warning",
+          "5": "Notice",
+          "6": "Info",
+          "7": "Debug"
+        },
+        "message": "text to log"
+      },
+      "result": "none",
+      "error_source": "bBox_LastError(\"posix\")",
+      "script_step_equivalent": "bBox Syslog",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox-Syslog"
+    }
+  ],
+  "script_steps": [
+    {
+      "name": "bBox Version",
+      "function_equivalent": "bBox_Version",
+      "description": "Script step version of bBox_Version; see that function for details.",
+      "options": [
+        "Destination",
+        {
+          "Format": {
+            "0": "Autoupdate",
+            "1": "Long",
+            "2": "Platform",
+            "3": "Short",
+            "4": "Extended"
+          }
+        }
+      ]
+    },
+    {
+      "name": "bBox Applescript",
+      "function_equivalent": "bBox_Applescript",
+      "description": "Script step version of bBox_Applescript; see that function for details.",
+      "options": [
+        "Destination",
+        {
+          "Mode": {
+            "0": "Convert input and output line endings",
+            "1": "Convert output line endings",
+            "2": "Convert input line endings",
+            "3": "Leave line endings intact"
+          }
+        },
+        "Script",
+        "Handler"
+      ]
+    },
+    {
+      "name": "bBox Bash",
+      "function_equivalent": "bBox_Bash",
+      "description": "Script step version of bBox_Bash; see that function for details.",
+      "options": [
+        "Destination",
+        {
+          "Mode": {
+            "0": "Convert input and output line endings",
+            "1": "Convert output line endings",
+            "2": "Convert input line endings",
+            "3": "Leave line endings intact"
+          }
+        },
+        "Script",
+        "$1",
+        "$2",
+        "$3",
+        "$4"
+      ]
+    },
+    {
+      "name": "bBox Perform Script",
+      "function_equivalent": "bBox_DoScript",
+      "description": "Script step version of bBox_DoScript; see that function for details.",
+      "options": ["Destination", "File Name", "Script Name", "Parameter"]
+    },
+    {
+      "name": "bBox Execute SQL",
+      "function_equivalent": "bBox_ExecuteSQL",
+      "description": "Script step version of bBox_ExecuteSQL; see that function for details.",
+      "options": ["Destination", "File Name", "Expression", "Field Separator", "Row Separator", "Parameter 1", "Parameter 2", "Parameter 3", "Parameter 4"]
+    },
+    {
+      "name": "bBox File Read",
+      "function_equivalent": "bBox_FileRead",
+      "description": "Script step version of bBox_FileRead; see that function for details.",
+      "options": [
+        "Destination",
+        "POSIX Path",
+        {
+          "Result": {
+            "0": "Raw",
+            "1": "Best Guess",
+            "2": "UTF-8",
+            "3": "UTF-16"
+          }
+        },
+        "Offset (optional)",
+        "File name override (optional)"
+      ]
+    },
+    {
+      "name": "bBox File Status",
+      "function_equivalent": "bBox_FileStatus",
+      "description": "Script step version of bBox_FileStatus; see that function for details.",
+      "options": ["Destination", "POSIX Path", "Parameter"]
+    },
+    {
+      "name": "bBox Get Character Style",
+      "function_equivalent": "bBox_GetCharacterStyle",
+      "description": "Script step version of bBox_GetCharacterStyle; see that function for details.",
+      "options": ["Destination", "Text", "Position"]
+    },
+    {
+      "name": "bBox Grep",
+      "function_equivalent": "bBox_Grep",
+      "description": "Script step version of bBox_Grep; see that function for details.",
+      "options": [
+        "Destination",
+        {
+          "Mode": {
+            "0": "Convert input and output line endings",
+            "1": "Convert output line endings",
+            "2": "Convert input line endings",
+            "3": "Leave line endings intact"
+          }
+        },
+        "Text",
+        "Param1",
+        "Param2",
+        "Param3",
+        "Param4",
+        "Param5",
+        "Param6",
+        "Param7"
+      ]
+    },
+    {
+      "name": "bBox File Symlink",
+      "function_equivalent": "bBox_FileSymLink",
+      "description": "The Parameter option is a true/false value: True creates a hard link.",
+      "options": ["Destination", "POSIX Source Path", "POSIX Destination Path", "Parameter"]
+    },
+    {
+      "name": "bBox File Write",
+      "function_equivalent": "bBox_FileWrite",
+      "description": "Script step version of bBox_FileWrite; see that function for details.",
+      "options": ["Destination", "Data", "POSIX Path", "Append", "Unzip"]
+    },
+    {
+      "name": "bBox JavaScript",
+      "function_equivalent": "bBox_JavaScript",
+      "description": "Evaluates a single JavaScript expression or script.",
+      "options": ["Destination", "Expression"]
+    },
+    {
+      "name": "bBox Mac Notification",
+      "function_equivalent": "bBox_MacNotification",
+      "description": "Shows a macOS notification. The Delay, Button List, and Script Specifier options currently have no effect.",
+      "options": ["Destination", "Queue", "Delay", "Title List", "Button List", "Script Specifier"]
+    },
+    {
+      "name": "bBox Pasteboard Flavors",
+      "function_equivalent": "bBox_PasteboardFlavors",
+      "description": "Script step version of bBox_PasteboardFlavors; see that function for details.",
+      "options": ["Destination", "Item"]
+    },
+    {
+      "name": "bBox Pasteboard Get",
+      "function_equivalent": "bBox_PasteboardGet",
+      "description": "Script step version of bBox_PasteboardGet; see that function for details.",
+      "options": [
+        "Destination",
+        {
+          "Mode": {
+            "3": "UTF-8 text encoding",
+            "4": "UTF-16 text encoding"
+          }
+        },
+        "Item",
+        "Flavor"
+      ]
+    },
+    {
+      "name": "bBox Pasteboard Set",
+      "function_equivalent": "bBox_PasteboardSet",
+      "description": "Script step version of bBox_PasteboardSet; see that function for details.",
+      "options": [
+        "Destination",
+        {
+          "Mode": {
+            "3": "UTF-8 text encoding",
+            "4": "UTF-16 text encoding"
+          }
+        },
+        "Flavor",
+        "Data"
+      ]
+    },
+    {
+      "name": "bBox Perform Keystrokes",
+      "function_equivalent": "bBox_PerformKeystrokes",
+      "description": "Script step version of bBox_PerformKeystrokes; see that function for details.",
+      "options": ["Destination", "Text 1", "Text 2", "Text 3", "Text 4"]
+    },
+    {
+      "name": "bBox Python3 Run",
+      "function_equivalent": "bBox_Python3Run",
+      "description": "Script step version of bBox_Python3Run; see that function for details.",
+      "options": ["Destination", "Mode", "Script", "Input", "Param1", "Param2", "Param3"]
+    },
+    {
+      "name": "bBox WebView Evaluate JS",
+      "function_equivalent": "bBox_WebViewEvaluateJavaScript",
+      "description": "Script step version of bBox_WebViewEvaluateJavaScript; see that function for details.",
+      "options": ["Destination", "Window", "Web Viewer", "JavaScript", "File Name", "Script Name"]
+    },
+    {
+      "name": "bBox WebView Load File",
+      "function_equivalent": "bBox_WebViewLoadFile",
+      "description": "Script step version of bBox_WebViewLoadFile; see that function for details.",
+      "options": ["Destination", "Window", "Web Viewer", "POSIX Path"]
+    },
+    {
+      "name": "bBox WebView Load HTML",
+      "function_equivalent": "bBox_WebViewLoadHTML",
+      "description": "Script step version of bBox_WebViewLoadHTML; see that function for details.",
+      "options": ["Destination", "Window", "Web Viewer", "HTML", "Base URL"]
+    },
+    {
+      "name": "bBox Zsh",
+      "function_equivalent": "bBox_Zsh",
+      "description": "Script step version of bBox_Zsh; see that function for details.",
+      "options": [
+        "Destination",
+        {
+          "Mode": {
+            "0": "Convert input and output line endings",
+            "1": "Convert output line endings",
+            "2": "Convert input line endings",
+            "3": "Leave line endings intact"
+          }
+        },
+        "Script",
+        "$1",
+        "$2",
+        "$3",
+        "$4"
+      ]
+    },
+    {
+      "name": "bBox JQ",
+      "function_equivalent": "bBox_JQ",
+      "description": "Script step version of bBox_JQ; see that function for details.",
+      "options": [
+        "Destination",
+        {
+          "Mode": {
+            "0": "Convert input and output line endings",
+            "1": "Convert output line endings",
+            "2": "Convert input line endings",
+            "3": "Leave line endings intact"
+          }
+        },
+        "Text",
+        "Param1",
+        "Param2",
+        "Param3",
+        "Param4"
+      ]
+    },
+    {
+      "name": "bBox GraphicsMagick",
+      "function_equivalent": "bBox_GraphicsMagick",
+      "description": "Script step version of bBox_GraphicsMagick; see that function for details.",
+      "options": [
+        "Destination",
+        {
+          "Mode": {
+            "0": "Wait for completion",
+            "4": "Don't wait for completion",
+            "16": "Use Homebrew's command path instead of bundled version",
+            "32": "Combine stdout and stderr"
+          }
+        },
+        "Param1",
+        "Param2",
+        "Param3",
+        "Param4",
+        "Param5",
+        "Param6",
+        "Param7",
+        "Param8",
+        "Param9"
+      ]
+    },
+    {
+      "name": "bBox Sips",
+      "function_equivalent": "bBox_Sips",
+      "description": "Script step version of bBox_Sips; see that function for details.",
+      "options": [
+        "Destination",
+        {
+          "Mode": {
+            "0": "Wait for completion",
+            "4": "Don't wait for completion",
+            "32": "Combine stdout and stderr"
+          }
+        },
+        "Param1",
+        "Param2",
+        "Param3",
+        "Param4",
+        "Param5",
+        "Param6",
+        "Param7",
+        "Param8",
+        "Param9"
+      ]
+    },
+    {
+      "name": "bBox Curl",
+      "function_equivalent": "bBox_Curl",
+      "description": "Script step version of bBox_Curl; see that function for details.",
+      "options": [
+        "Destination",
+        {
+          "Mode": {
+            "0": "Convert input and output line endings",
+            "1": "Convert output line endings",
+            "2": "Convert input line endings",
+            "3": "Leave line endings intact",
+            "4": "Don't wait for completion"
+          }
+        },
+        "Param1",
+        "Param2",
+        "Param3",
+        "Param4",
+        "Param5",
+        "Param6",
+        "Param7",
+        "Param8"
+      ]
+    },
+    {
+      "name": "bBox Syslog Open",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Optional. Opens a new syslog connection with its own facility name, options, and priority. Option values differ between macOS and Ubuntu.",
+      "options": [
+        "Destination",
+        "Facility",
+        "Options",
+        {
+          "Priority": {
+            "0": "Emergency",
+            "1": "Alert",
+            "2": "Critical",
+            "3": "Error",
+            "4": "Warning",
+            "5": "Notice",
+            "6": "Info",
+            "7": "Debug"
+          }
+        }
+      ]
+    },
+    {
+      "name": "bBox Syslog Close",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Optional. Closes the connection opened with bBox Syslog Open. This may change how FileMaker's own events are logged.",
+      "options": ["Destination"]
     },
     {
       "name": "bBox Syslog",
-      "signature": "bBox Syslog ( path {; options} )",
-      "description": "Script step writes log entries to the system syslog; related script steps include Syslog Open/Close for managing a persistent log handle."
+      "function_equivalent": "bBox_Syslog",
+      "description": "Script step version of bBox_Syslog; see that function for details.",
+      "options": [
+        {
+          "Priority": {
+            "0": "Emergency",
+            "1": "Alert",
+            "2": "Critical",
+            "3": "Error",
+            "4": "Warning",
+            "5": "Notice",
+            "6": "Info",
+            "7": "Debug"
+          }
+        },
+        "Message"
+      ],
+      "since": "0.99.10"
+    },
+    {
+      "name": "bBox DuckDB Run",
+      "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
+      "description": "Opens a DuckDB database (blank path for in-memory), runs the statements, and closes it, in a single step. When you need the query result returned to FileMaker, use bBox_DuckDBOpen, bBox_DuckDBExec, and bBox_DuckDBClose instead.",
+      "options": ["Destination", "File Path", "Statements", "Parameter 1", "Parameter 2", "Parameter 3", "Parameter 4", "Parameter 5"]
     },
     {
       "name": "bBox Schema Notifications",
-      "signature": "bBox Schema Notifications [ type ; pathOrURL ; Script Name ; Credentials ]",
-      "description": "Script step registers a script to receive notifications when the FileMaker schema changes, optionally routed to a path/URL such as syslog or DuckDB, per the plug-in API."
+      "compatibility": ["Ubuntu", "Server", "macOS"],
+      "description": "Sends a JSON message whenever a schema, layout, or script change is made on the server. Server only, and applies to all files on the server. For DuckDB, PathOrURL is the database file path; for OData, it is the base URL from bBox_FM_API_URL and Script Name and Credentials (account:password) are also needed; for Syslog only Type is used.",
+      "options": [
+        {
+          "Type": {
+            "0": "Disable",
+            "1": "DuckDB",
+            "2": "OData",
+            "3": "Syslog"
+          }
+        },
+        "PathOrURL",
+        "Script Name",
+        "Credentials"
+      ],
+      "since": "1.05",
+      "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox-Schema-Notifications",
+      "error_source": "bBox_LastError(\"util\")"
+    },
+    {
+      "name": "bBox Text Window Action",
+      "compatibility": ["macOS", "Client"],
+      "description": "Gets, sets, or performs an action on a window created with bBox Text Window Open. The Set operations take their new value in Parameter 1; Set Handler takes a file name in Parameter 1 and a script name in Parameter 2.",
+      "options": [
+        "Destination",
+        "Reference",
+        {
+          "Operation": {
+            "0": "Activate",
+            "1": "Close",
+            "2": "Get HTML",
+            "3": "Get Frame",
+            "4": "Get Selected Ranges",
+            "5": "Get Text",
+            "6": "Hide",
+            "9": "Set Frame",
+            "10": "Set Selection",
+            "11": "Set Text",
+            "12": "Set Title",
+            "13": "Set Uses Inspector Bar",
+            "14": "Set Uses Ruler",
+            "7": "Set Handler"
+          }
+        },
+        "Parameter 1",
+        "Parameter 2"
+      ]
+    },
+    {
+      "name": "bBox Text Window Open",
+      "compatibility": ["macOS", "Client"],
+      "description": "Opens a new macOS text window and returns the reference used by bBox Text Window Action. Frame is \"{x,y,width,height}\", with the origin at the lower left.",
+      "options": [
+        "Destination",
+        "Title",
+        {
+          "Input Type": {
+            "0": "HTML",
+            "1": "Markdown",
+            "2": "RTF File",
+            "4": "Text"
+          }
+        },
+        "Input",
+        "Frame"
+      ]
     }
   ],
-
+  "legacy_functions": {
+    "note": "Removed (replacements) or deprecated (deprecated) as of bBox 1.07. Listed to help when updating older solutions.",
+    "replacements": {
+      "bBox_SQLiteOpen": "bBox_DuckDBOpen",
+      "bBox_SQLiteExec": "bBox_DuckDBExec",
+      "bBox_SQLiteClose": "bBox_DuckDBClose",
+      "bBox_SQLiteOptions": "delimiter parameters of bBox_DuckDBOpen"
+    },
+    "deprecated": {
+      "bBox_ApplescriptLastError": "bBox_LastError ( \"applescript\" )",
+      "bBox_ShellExitStatus": "bBox_LastError ( \"posix\" )"
+    },
+    "since": "DuckDB replaced SQLite in 1.05"
+  },
   "reference_pages": {
     "home": "https://github.com/beezwax/bbox-documentation/wiki",
     "function_and_script_step_list": "https://github.com/beezwax/bbox-documentation/wiki/Functions-&-Script-Steps",
@@ -464,15 +1700,15 @@
     "python_native_functions": "https://github.com/beezwax/bbox-documentation/wiki/Python-Native-Functions",
     "older_versions": {
       "0.97+": "https://www.beezwax.net/bbox-functions",
-      "0.88": "https://www.beezwax.net/bbox-0-88-functions",
+      "0.88": "https://www.beezwax.net/bbox-0-88-functions"
     }
   },
-
   "usage_notes_for_assistant": [
     "Function names use FileMaker calculation syntax with semicolons separating parameters, e.g. bBox_Shell ( mode ; script ). Do not convert semicolons to commas when writing FileMaker calculations.",
-    "Not every function listed on the wiki has a corresponding public wiki page yet — some link out to beezwax.net product pages instead; treat those as authoritative for parameter details not captured here.",
-    "This file summarizes documentation retrieved on 2026-07-06 from a live wiki (48 pages); the wiki is actively edited, so re-check https://github.com/beezwax/bbox-documentation/wiki for the latest signatures, mode tables, and version notes before giving precise parameter-by-parameter guidance on a less-common function.",
+    "Entries with a wiki link have their own page. Entries without one are not documented there yet, so the details here come from the plug-in's own definitions.",
+    "This file summarizes the wiki as of 2026-12-26 and bBox 1.07. The wiki is actively edited, so check it for newer versions.",
     "When a user's environment is Ubuntu Server, always check the 'platform_support.notes' Linux dependency list before suggesting bBox_Python3Run, bBox_Ruby, bBox_JQ, bBox_JavaScript, bBox_Zsh, or bBox_GraphicsMagick, since these fail to load without extra system libraries.",
-    "When a user reports a bBox function silently failing inside a calculation field, check first whether it's a STORED calculation — Shell/Bash/Python/Ruby-family functions require unstored calculations."
+    "When a user reports a bBox function silently failing inside a calculation field, check first whether it's a STORED calculation — Shell/Bash/Zsh/Python/Ruby-family functions require unstored calculations.",
+    "Do not suggest anything in legacy_functions for new work."
   ]
 }
