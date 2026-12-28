@@ -1,4 +1,4 @@
-For more information on bBox, select one of the links below or to the right.
+For more information on bBox, select one of the links below.
 
 **[Documentation](https://github.com/beezwax/bbox-documentation/wiki)**
 
@@ -9,3 +9,5 @@ For more information on bBox, select one of the links below or to the right.
 **[Installation](https://github.com/beezwax/bbox-documentation/wiki/Installation)**
 
 **[Product Page](https://beezwax.net/products/bbox)**
+
+**[AI Agent Skills file](https://github.com/beezwax/bbox-documentation/blob/main/bbox-plugin-skill.json)**
