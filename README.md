@@ -10,4 +10,6 @@ For more information on bBox, select one of the links below.
 
 **[Product Page](https://beezwax.net/products/bbox)**
 
-**[AI Agent Skills file](https://github.com/beezwax/bbox-documentation/blob/main/bbox-plugin-skill.json)**
+---
+
+**[AI Agent Skills File](https://github.com/beezwax/bbox-documentation/blob/main/bbox-plugin-skill.json)**
