@@ -87,7 +87,7 @@
       }
     },
     "functions_vs_script_steps": "Most script steps call the same code as a function but with fewer options, so use the function for complex cases. A few things exist only as script steps; see script_steps entries without a function_equivalent. In script_steps, options with a fixed set of choices list them by ID, and compatibility is only shown when it differs from, or there is no, equivalent function.",
-    "container_references": "These functions accept a container field in place of a file path, by writing it to a temporary file in /tmp (bBox_file_*.bin) and passing that path: bBox_Bash, bBox_Curl, bBox_GraphicsMagick, bBox_Grep, bBox_JavaScriptNode, bBox_JQ, bBox_Python3Run, bBox_Ruby, bBox_Sips, bBox_Zsh.",
+    "container_references": "These functions accept a container field in place of a file path, by writing it to a temporary file in /tmp (bBox_file_*.bin) and passing that path: bBox_Bash, bBox_Curl, bBox_GraphicsMagick, bBox_Grep, bBox_JavaScriptNode, bBox_JQ, bBox_Python3Run, bBox_Ruby, bBox_Scp, bBox_Sips, bBox_Zsh.",
     "paths_and_text": "All paths are POSIX paths; convert FileMaker paths with ConvertFromFileMakerPath. FileMaker removes line breaks from string literals, so keep multi-line scripts in a field or variable set with Insert Text."
   },
   "mode_flags": {
@@ -370,12 +370,13 @@
       "signature": "bBox_Scp ( param1 ; param2 {; …} )",
       "since": "0.99",
       "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
-      "description": "Copies files with the scp command. For unattended use set up SSH keys. Server-side it runs as the fmserver account, which needs access to the keys and files.",
+      "description": "Copies files with the scp command. Passwords and other prompts can't be answered, so it needs an SSH key file without a passphrase (ssh-agent keys are not found) and a server that is already a known host. Server-side it runs as the fmserver account, which needs access to the key and files. Container references can be used as the source.",
       "parameters": {
-        "param1…": "scp options, source, and destination, one per parameter"
+        "param1…": "scp options, option values, source, and destination, one per parameter (up to 16); ~ and wildcards are not expanded in local paths"
       },
-      "result": "Error or status messages",
+      "result": "Blank if successful (or status messages with -v), \"?\" on error",
       "error_source": "bBox_LastError(\"posix\")",
+      "notes": "bBox_LastError only gives the scp exit code. To see the error message, run the same scp command with bBox_Bash using mode 160.",
       "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_Scp"
     },
     {
@@ -922,13 +923,14 @@
       "signature": "bBox_SetEnvironmentVariable ( name ; value )",
       "since": "0.99",
       "compatibility": ["WPE", "WebDirect", "Ubuntu", "Server", "macOS", "Client"],
-      "description": "Sets, changes, or clears an environment variable for the current process and any commands it later runs.",
+      "description": "Sets, changes, or clears an environment variable for the current process. The new value is seen by commands run with bBox_Shell, but not by functions that run other commands.",
       "parameters": {
         "name": "variable name, such as PATH",
         "value": "new value, or \"\" to unset"
       },
       "result": "none",
       "error_source": "none",
+      "notes": "These run with a fixed environment (only LANG and LC_ALL) and ignore variables set here: bBox_Bash, bBox_Curl, bBox_FileStatus, bBox_GraphicsMagick, bBox_Grep, bBox_JavaScriptNode, bBox_JQ, bBox_Python3Run, bBox_Ruby, bBox_Scp, bBox_Sips, bBox_Sort, bBox_SysCtl, bBox_Zsh, and their script steps. For Bash or Zsh, set variables within the script instead, such as: export PATH=/usr/local/bin:$PATH",
       "wiki": "https://github.com/beezwax/bbox-documentation/wiki/bBox_SetEnvironmentVariable"
     },
     {
